@@ -1,18 +1,22 @@
 [gd_scene format=3 uid="uid://dehghwonl2hyp"]
 
-[ext_resource type="Texture2D" uid="uid://b58vpicag6rtp" path="res://porcupine-removebg-preview.png" id="1_0bnu1"]
 [ext_resource type="Script" uid="uid://qebmmdbchx7y" path="res://boss.gd" id="1_6xxrv"]
+[ext_resource type="Texture2D" uid="uid://18qln0pa55dc" path="res://kitchen_knife-removebg-preview.png" id="2_6xxrv"]
+[ext_resource type="Texture2D" uid="uid://58rcckl0c8t7" path="res://punch-removebg-preview.png" id="3_skx2t"]
 
 [node name="Boss" type="Node2D" unique_id=23870975]
 script = ExtResource("1_6xxrv")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=931068612]
-texture_filter = 1
-position = Vector2(643, 607)
-texture = ExtResource("1_0bnu1")
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=695877225]
+texture = ExtResource("2_6xxrv")
 
-[node name="TelegraphLeft" type="StatusIndicator" parent="." unique_id=1888828338]
-visible = false
+[node name="TelegraphLeft" type="Polygon2D" parent="." unique_id=437050341]
+color = Color(1, 0.7490196, 0, 1)
+polygon = PackedVector2Array(453, 209, 975, 335, 448, 447, 505, 344)
 
-[node name="TelegraphRight" type="StatusIndicator" parent="." unique_id=1160048524]
-visible = false
+[node name="TelegraphRight" type="Polygon2D" parent="." unique_id=1884993561]
+color = Color(1, 0.7490196, 0, 1)
+polygon = PackedVector2Array(1026, 209, 404, 352, 1022, 455, 961, 339)
+
+[node name="PunchFist" type="Sprite2D" parent="." unique_id=2038702172]
+texture = ExtResource("3_skx2t")
