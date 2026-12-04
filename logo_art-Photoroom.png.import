@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tmncrvfpfuxh"
-path="res://.godot/imported/goru-removebg-preview.png-162e389e16c1874a518f671859ae0d2a.ctex"
+uid="uid://dtiy4nsdbiwj1"
+path="res://.godot/imported/logo_art-Photoroom.png-acc81f361eaa8ad396c13fdb9105b152.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://goru-removebg-preview.png"
-dest_files=["res://.godot/imported/goru-removebg-preview.png-162e389e16c1874a518f671859ae0d2a.ctex"]
+source_file="res://logo_art-Photoroom.png"
+dest_files=["res://.godot/imported/logo_art-Photoroom.png-acc81f361eaa8ad396c13fdb9105b152.ctex"]
 
 [params]
 

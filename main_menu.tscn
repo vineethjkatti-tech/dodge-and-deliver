@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://bgkdc487vfwny"]
+
+[ext_resource type="Texture2D" uid="uid://w7vn0rkrpliw" path="res://title_bg.png" id="1_7vrkn"]
+[ext_resource type="Script" uid="uid://4d6lep00g1pd" path="res://main_menu.gd" id="1_jix8l"]
+[ext_resource type="Texture2D" uid="uid://dtiy4nsdbiwj1" path="res://logo_art-Photoroom.png" id="2_fu7sn"]
+[ext_resource type="PackedScene" uid="uid://dp0e5jc7tnmsc" path="res://menu_button.tscn" id="3_fu7sn"]
+
+[node name="Control" type="Control" unique_id=1227694775]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_jix8l")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1864461853]
+modulate = Color(0.4149491, 0.4149491, 0.4149491, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_7vrkn")
+stretch_mode = 6
+
+[node name="TitleLogo" type="TextureRect" parent="." unique_id=898878679]
+modulate = Color(1, 1, 1, 0.87058824)
+layout_mode = 0
+offset_left = 42.0
+offset_top = -163.0
+offset_right = 1194.0
+offset_bottom = 485.0
+offset_transform_enabled = true
+offset_transform_scale = Vector2(0.6, 0.6)
+texture = ExtResource("2_fu7sn")
+stretch_mode = 6
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=792641227]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -553.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = -197
+
+[node name="PlayButton" parent="VBoxContainer" unique_id=315604630 instance=ExtResource("3_fu7sn")]
+layout_mode = 2
+
+[node name="Label" parent="VBoxContainer/PlayButton" index="0" unique_id=691726502]
+text = "play
+"
+
+[node name="QuitButton" parent="VBoxContainer" unique_id=2115781528 instance=ExtResource("3_fu7sn")]
+layout_mode = 2
+
+[node name="Label" parent="VBoxContainer/QuitButton" index="0" unique_id=691726502]
+text = "quit
+"
+
+[editable path="VBoxContainer/PlayButton"]
+[editable path="VBoxContainer/QuitButton"]

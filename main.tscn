@@ -1,33 +1,138 @@
 [gd_scene format=3 uid="uid://beo4p1duj3hi0"]
 
+[ext_resource type="Script" uid="uid://bugkvx3vd4jvg" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="PackedScene" uid="uid://dehghwonl2hyp" path="res://boss.tscn" id="1_ig7tw"]
 [ext_resource type="PackedScene" uid="uid://cb7hhef7yced" path="res://player.tscn" id="2_0xm2m"]
+[ext_resource type="Texture2D" uid="uid://efdfj0rqaeg4" path="res://main.bg.png" id="2_1bvp3"]
+[ext_resource type="Texture2D" uid="uid://bv5coaon0aaax" path="res://K.O.-Photoroom.png" id="5_lquwl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1bvp3"]
+bg_color = Color(0.34117648, 0, 0.015686275, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lquwl"]
+bg_color = Color(1, 0.7490196, 0, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="Node2D" type="Node2D" unique_id=1546564847]
+script = ExtResource("1_h2yge")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=839280885]
+modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
+texture = ExtResource("2_1bvp3")
+centered = false
 
 [node name="Boss" parent="." unique_id=23870975 instance=ExtResource("1_ig7tw")]
 position = Vector2(615, 224.99997)
 
-[node name="Sprite2D" parent="Boss" index="0" unique_id=695877225]
-position = Vector2(120, 55.79)
+[node name="Polygon2D" parent="Boss" index="0" unique_id=378271869]
+position = Vector2(158.175, 83.675)
+
+[node name="Sprite2D" parent="Boss" index="1" unique_id=695877225]
+position = Vector2(211, 55.79)
 scale = Vector2(1.5, 1.5)
 
-[node name="TelegraphLeft" parent="Boss" index="1" unique_id=437050341]
+[node name="TelegraphLeft" parent="Boss" index="2" unique_id=437050341]
 visible = false
 position = Vector2(295, 97.00003)
 scale = Vector2(0.3, 0.3)
 
-[node name="TelegraphRight" parent="Boss" index="2" unique_id=1884993561]
+[node name="TelegraphRight" parent="Boss" index="3" unique_id=1884993561]
 visible = false
 position = Vector2(-662, 115.00003)
 scale = Vector2(0.3, 0.3)
 polygon = PackedVector2Array(1026, 209, 725.08765, 278.18085, 404, 352, 1022, 455, 961, 339)
 
+[node name="PunchFist" parent="Boss" index="4" unique_id=2038702172]
+position = Vector2(90.34, 0)
+
 [node name="Player" parent="." unique_id=1604513170 instance=ExtResource("2_0xm2m")]
-position = Vector2(600, 476.915)
+position = Vector2(600, 383.9)
 scale = Vector2(1.3, 1.3)
 center_x = 600.94
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=352562171]
+
+[node name="UI" type="Control" parent="HUD" unique_id=1583663170]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BossHPBar" type="ProgressBar" parent="HUD/UI" unique_id=400084878]
+custom_minimum_size = Vector2(360, 28)
+layout_mode = 0
+offset_right = 4.0
+offset_bottom = 20.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(60, 32)
+theme_override_styles/background = SubResource("StyleBoxFlat_1bvp3")
+theme_override_styles/fill = SubResource("StyleBoxFlat_lquwl")
+show_percentage = false
+
+[node name="BossNameLabel" type="Label" parent="HUD/UI" unique_id=184939954]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 16.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(63.86, 67.74)
+theme_override_font_sizes/font_size = 25
+text = "knifey"
+
+[node name="PlayerHPBar" type="ProgressBar" parent="HUD/UI" unique_id=1051218994]
+custom_minimum_size = Vector2(360, 28)
+layout_mode = 0
+offset_right = 4.0
+offset_bottom = 20.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(860, 32)
+theme_override_styles/background = SubResource("StyleBoxFlat_1bvp3")
+theme_override_styles/fill = SubResource("StyleBoxFlat_lquwl")
+max_value = 12.0
+show_percentage = false
+
+[node name="PlayerNameLabel" type="Label" parent="HUD/UI" unique_id=1669145592]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 16.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(1176.475, 70)
+theme_override_font_sizes/font_size = 25
+text = "goru"
+
+[node name="KOArt" type="TextureRect" parent="HUD" unique_id=844215071]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -664.5
+offset_top = -360.0
+offset_right = 664.5
+offset_bottom = 360.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(64.455, 41.975)
+texture = ExtResource("5_lquwl")
 
 [editable path="Boss"]

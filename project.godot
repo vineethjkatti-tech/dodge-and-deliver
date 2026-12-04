@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="dodge & deliver"
-run/main_scene="uid://beo4p1duj3hi0"
+run/main_scene="uid://bgkdc487vfwny"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 

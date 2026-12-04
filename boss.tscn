@@ -6,17 +6,28 @@
 
 [node name="Boss" type="Node2D" unique_id=23870975]
 script = ExtResource("1_6xxrv")
+punch_fly_time = 0.8
+telegraph_duration = 0.3
+cooldown_duration = 0.7
+punch_out_time = 0.06
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=378271869]
+modulate = Color(1, 1, 1, 0.3372549)
+color = Color(0.34117648, 0, 0.015686275, 0.4117647)
+polygon = PackedVector2Array(-152, 45, -151, 55, -145, 63, -138, 66, -122, 69, -107, 68, -85, 68, -71, 66, -56, 64, -44, 57, -39, 48, -38, 38, -40, 28, -48, 23, -56, 20, -64, 17, -72, 16, -82, 15, -89, 14, -100, 14, -111, 14, -119, 14, -128, 17, -136, 22, -140, 27, -144, 33, -147, 37)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=695877225]
+modulate = Color(1.160031, 1.160031, 1.160031, 1)
 texture = ExtResource("2_6xxrv")
 
 [node name="TelegraphLeft" type="Polygon2D" parent="." unique_id=437050341]
-color = Color(1, 0.7490196, 0, 1)
+color = Color(0.06495678, 0.03647121, 9.024516e-09, 1)
 polygon = PackedVector2Array(453, 209, 975, 335, 448, 447, 505, 344)
 
 [node name="TelegraphRight" type="Polygon2D" parent="." unique_id=1884993561]
-color = Color(1, 0.7490196, 0, 1)
+color = Color(0.07247739, 0.042150997, 2.4065375e-08, 1)
 polygon = PackedVector2Array(1026, 209, 404, 352, 1022, 455, 961, 339)
 
 [node name="PunchFist" type="Sprite2D" parent="." unique_id=2038702172]
+visible = false
 texture = ExtResource("3_skx2t")

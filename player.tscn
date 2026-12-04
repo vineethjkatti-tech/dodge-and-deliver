@@ -1,10 +1,23 @@
 [gd_scene format=3 uid="uid://cb7hhef7yced"]
 
-[ext_resource type="Texture2D" uid="uid://tmncrvfpfuxh" path="res://goru-removebg-preview.png" id="2_i3pqv"]
+[ext_resource type="Texture2D" uid="uid://brte2t2rm8v57" path="res://goru-Photoroom (1).png" id="2_i3pqv"]
 [ext_resource type="Script" uid="uid://dbn3onkql0swo" path="res://player.gd" id="2_onrkg"]
 
 [node name="Player" type="Node2D" unique_id=1604513170]
 script = ExtResource("2_onrkg")
+left_edge_x = 150.0
+right_edge_x = 1200.0
+ghost_lifetime = 0.24
+ghost_color = Color(1, 0.7490196, 0, 0.78039217)
+ghost_y_offset = 50.0
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=1345895614]
+modulate = Color(1, 1, 1, 0.2901961)
+position = Vector2(1, 71)
+color = Color(0.34117648, 0, 0.015686275, 0.43137255)
+polygon = PackedVector2Array(-96, 186, -113, 171, -121, 138, -106, 94, -89, 69, -43, 55, -5, 52, 45, 56, 76, 59, 96, 62, 112, 68, 128, 111, 134, 131, 136, 146, 133, 161, 127, 178, 123, 190)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=627625737]
+position = Vector2(4, 65)
+scale = Vector2(0.6, 0.6)
 texture = ExtResource("2_i3pqv")

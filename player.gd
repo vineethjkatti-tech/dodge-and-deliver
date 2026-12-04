@@ -1,6 +1,15 @@
 extends Node2D
 
 signal dodged(direction: String) # Emits "LEFT" or "RIGHT"
+signal health_changed(current_hp: int, max_hp: int)
+signal player_died
+
+const GORU_IDLE_TEX := preload("res://goru-Photoroom (1).png")
+const GORU_STAGGER_TEX := preload("res://goru_subdued-Photoroom.png")
+const GORU_DEAD_TEX := preload("res://goru_defeated-Photoroom (1).png")
+
+@export var max_hp: int = 12
+@export var stagger_return_time: float = 0.4
 
 @export var center_x: float = 640.0
 @export var left_edge_x: float = 120.0
@@ -12,36 +21,77 @@ signal dodged(direction: String) # Emits "LEFT" or "RIGHT"
 @export var dash_duration: float = 0.08
 @export var hold_time: float = 0.14
 @export var return_duration: float = 0.10
-@export var ghost_interval: float = 0.02
-@export var ghost_lifetime: float = 0.16
+@export var ghost_lifetime: float = 0.18
 @export var ghost_color: Color = Color(0.34, 0.0, 0.015, 0.6)
+
+@export var ghost_y_offset: float = 0.
+@export var ghost_base_alpha: float = 0.75
+@export var ghost_count: int = 8
+@export var ghost_trail_spread: float = 0.85
 
 @onready var sprite: Sprite2D = $Sprite2D
 
 var current_lane: String = "CENTER" # "LEFT", "CENTER", or "RIGHT"
 var active_tween: Tween
-var ghost_timer: float = 0.0
-var is_dashing: bool = false
-
+var _is_staggered: bool = false
+var _stagger_timer: float = 0.0
+var hp: int = 12
+var is_dead: bool = false
 
 func _ready() -> void:
+	hp = max_hp
+	is_dead = false
 	if use_viewport_edges:
 		var vp_width: float = get_viewport_rect().size.x
 		center_x = vp_width * 0.5
 		left_edge_x = edge_padding
 		right_edge_x = vp_width - edge_padding
-		
+
 	position.x = center_x
 	rotation_degrees = 0.0
-		
+	if sprite:
+		sprite.texture = GORU_IDLE_TEX
+		sprite.modulate = Color.WHITE
+	health_changed.emit(hp, max_hp)
+
+
 func _process(delta: float) -> void:
-	if not is_dashing:
+	if is_dead:
 		return
 		
-	ghost_timer -= delta
-	if ghost_timer <= 0.0:
-		ghost_timer = ghost_interval
-		_spawn_afterimage()		
+	if _is_staggered:
+		_stagger_timer -= delta
+		if _stagger_timer <= 0.0:
+			_end_stagger()
+
+
+func play_hurt_reaction(amount: int = 1) -> void:
+	take_damage(amount)
+	if is_dead:
+		return
+		
+	if active_tween and active_tween.is_valid():
+		active_tween.kill()
+
+	_is_staggered = true
+	_stagger_timer = stagger_return_time
+	current_lane = "CENTER"
+	rotation_degrees = 0.0
+	position.x = center_x
+
+	if sprite:
+		sprite.texture = GORU_STAGGER_TEX
+		sprite.modulate = Color.WHITE
+
+
+func _end_stagger() -> void:
+	if is_dead:
+		return
+	_is_staggered = false
+	if sprite:
+		sprite.texture = GORU_IDLE_TEX
+		sprite.modulate = Color.WHITE
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("dodge-left"):
@@ -49,8 +99,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("dodge-right"):
 		dodge("RIGHT")
 
-
+func _die() -> void:
+	is_dead = true
+	_is_staggered = false
+	if sprite:
+		sprite.texture = GORU_DEAD_TEX
+		sprite.modulate = Color.WHITE
+	player_died.emit()
+	
 func dodge(direction: String) -> void:
+	if is_dead or _is_staggered:
+		return
+
+	var start_x: float = global_position.x
 	current_lane = direction
 	rotation_degrees = 0.0
 
@@ -63,48 +124,77 @@ func dodge(direction: String) -> void:
 	if active_tween and active_tween.is_valid():
 		active_tween.kill()
 
-	is_dashing = true
-	ghost_timer = 0.0
-	_spawn_afterimage()	
+	_spawn_dash_trail(start_x, target_x)
 
 	active_tween = create_tween()
 	active_tween.tween_property(self, "position:x", target_x, dash_duration)\
 		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	active_tween.tween_callback(func() -> void:
-		is_dashing = false
-		)
 	active_tween.tween_interval(hold_time)
 	active_tween.tween_property(self, "position:x", center_x, return_duration)\
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	active_tween.finished.connect(func() -> void:
 		current_lane = "CENTER"
-		)
-	
+	)
 	dodged.emit(direction)
-
-func _spawn_afterimage() -> void:
-	if sprite == null or sprite.texture == null:
+	
+func take_damage(amount: int = 1) -> void:
+	if is_dead:
+		return
+	
+	hp = max(hp - amount, 0)
+	health_changed.emit(hp, max_hp)
+	
+	if active_tween and active_tween.is_valid():
+		active_tween.kill()
+	
+	_is_staggered = false
+	current_lane = "CENTER"
+	rotation_degrees = 0.0
+	position.x = center_x
+	
+	if hp <= 0:
+		_die()
 		return
 		
-	var ghost := Sprite2D.new()
-	ghost.texture = sprite.texture
-	ghost.hframes = sprite.hframes
-	ghost.vframes = sprite.vframes
-	ghost.frame = sprite.frame
-	ghost.region_enabled = sprite.region_enabled
-	ghost.region_rect = sprite.region_rect
-	ghost.flip_h = sprite.flip_h
-	ghost.flip_v = sprite.flip_v
-	ghost.centered = sprite.centered
-	ghost.offset = sprite.offset
-	ghost.scale = sprite.scale
-	ghost.modulate = sprite.modulate
-	
-	get_tree().current_scene.add_child(ghost)
-	ghost.global_position = sprite.global_position
-	ghost.global_rotation = sprite.global_rotation
-	
-	var fade_tween := ghost.create_tween()
-	fade_tween.tween_property(ghost, "modulate:a", 0.0, ghost_lifetime)\
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	fade_tween.finished.connect(ghost.queue_free)
+	_is_staggered = true
+	_stagger_timer = stagger_return_time
+	if sprite:
+		sprite.texture = GORU_STAGGER_TEX
+		sprite.modulate = Color.WHITE
+
+func _spawn_dash_trail(from_x: float, to_x: float) -> void:
+	if sprite == null or sprite.texture == null:
+		return
+
+	var end_trail_x: float = lerpf(from_x, to_x, ghost_trail_spread)
+
+	for i in range(ghost_count):
+		var larp: float = float(i) / float(max(ghost_count - 1, 1))
+		var ghost_x: float = lerpf(from_x, end_trail_x, larp)
+
+		var ghost := Sprite2D.new()
+		ghost.texture = sprite.texture
+		ghost.hframes = sprite.hframes
+		ghost.vframes = sprite.vframes
+		ghost.frame = sprite.frame
+		ghost.region_enabled = sprite.region_enabled
+		ghost.region_rect = sprite.region_rect
+		ghost.flip_h = sprite.flip_h
+		ghost.flip_v = sprite.flip_v
+		ghost.centered = sprite.centered
+		ghost.offset = sprite.offset
+		ghost.scale = sprite.scale
+		ghost.z_index = sprite.z_index 
+
+		var husshusshuss := ghost_color
+		husshusshuss.a *= lerpf(0.35, 1.0, larp)
+		ghost.modulate = husshusshuss
+
+		get_tree().current_scene.add_child(ghost)
+		ghost.global_position = Vector2(ghost_x, sprite.global_position.y + ghost_y_offset)
+
+		var larp_tween := ghost.create_tween()
+		larp_tween.tween_interval(larp * 0.04)
+		larp_tween.tween_property(ghost, "modulate:a", 0.0, ghost_lifetime)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		larp_tween.finished.connect(ghost.queue_free)
