@@ -5,9 +5,22 @@ const KNIFE_HIT_BOD_TEX := preload("res://kitchen_knife_hit_bod-removebg-preview
 const BOSS_DODGED_TEX := preload("res://punch_right_dodge-removebg-preview.png")
 const BOSS_DODGE_LEFT_TEX := preload("res://punch_dodge_left-removebg-preview.png")
 const PUNCH_NORMAL_TEX := preload("res://punch-removebg-preview.png")
+const KINFE_LOAD_FRAMES: Array[Texture2D] = [
+	preload("res://hit_bod_anim/kitchen knife_hit_bod_1_0000-Photoroom.png"),
+	preload("res://hit_bod_anim/kitchen knife_hit_bod_2_0000-Photoroom.png"),
+	preload("res://hit_bod_anim/kitchen knife_hit_bod_3_0000-Photoroom.png"),
+	preload("res://hit_bod_anim/kitchen knife_hit_bod_4_0000-Photoroom.png"),
+	preload("res://hit_bod_anim/kitchen knife_hit_bod_5_0000-Photoroom.png"),
+]
 
+signal multi_punch_load_started()
+signal multi_punch_load_progress(progress: float) # 0.0 -> 1.0 progress
+signal multi_punch_load_finished()
 signal telegraph_started(side: String) # "LEFT" or "RIGHT"
 signal attack_landed(side: String)    # runs when the telegraph window ends
+
+@export var load_frame_time: float = 0.5
+@export var multi_punch_load_duration: float = 0.85 
 
 @export var punch_offscreen_distance: float = 1000.0 # till where teh punch flys
 @export var punch_fly_time: float = 1.0 # for how much the punch stays 
@@ -19,10 +32,8 @@ signal attack_landed(side: String)    # runs when the telegraph window ends
 @export var max_telegraph_lead_time: float = 0.50 # t5he telegraph appears more later (closer to the punch time)
 @export var punches_for_full_progression: int = 12 # after how many punches will the lead time start reducing
 
-@export var cooldown_duration: float = 0.65
+@export var cooldown_duration: float = 0.65 
 @export var telegraphs_enabled: bool = true
-@export var turn_offset: float = 25.0
-@export var turn_tilt_deg: float = 10.0
 
 @export var idle_color: Color = Color(0.93, 0.39, 0.23)     # #ED643A
 @export var telegraph_color: Color = Color(1.0, 0.75, 0.0) # #FFBF00
@@ -38,25 +49,34 @@ signal attack_landed(side: String)    # runs when the telegraph window ends
 @export var fist_base_scale: Vector2 = Vector2(1.0, 1.0)
 @export var fist_lunge_scale: Vector2 = Vector2(1.35, 1.35)
 
+# afterimage variables for fist
 @export var fist_ghost_interval: float = 0.02
 @export var fist_ghost_lifetime: float = 0.14
 @export var fist_ghost_color: Color = Color(1.0, 0.75, 0.0, 0.55)
 
+# scene nodes
 @onready var punch_fist: Sprite2D = $PunchFist
 @onready var body_visual: CanvasItem = get_node_or_null("Sprite2D")
 @onready var telegraph_left: CanvasItem = get_node_or_null("TelegraphLeft")
 @onready var telegraph_right: CanvasItem = get_node_or_null("TelegraphRight")
 
+# "_" are used so that these variables appear first while typing for ease!!
 var _fist_ghost_timer: float = 0.0
 var _fist_dashing: bool = false
 var state: String = "IDLE" # "IDLE", "TELEGRAPH", "STRIKE"
 var attack_side: String = "NONE" # "LEFT", "RIGHT", "NONE"
 var _timer: float = 0.0
 var is_player_dead: bool = false
-var _body_base_pos: Vector2
-var _body_base_rot: float 
-var _punches_thrown: int = 0
-var _base_cooldown: float = 0.65
+var _body_base_pos: Vector2  # used to reset the body poition to normal (Vector2) in functions that change this property
+var _body_base_rot: float  # used to reset the rotation of body
+var _punches_thrown: int = 0 # variable used to print the number of punches thrown every moment or so
+var _base_cooldown: float = 0.65 # used to reset the pucnehs to original cooldown rate
+var is_multi_punch_loading: bool = false 
+var _multi_punch_load_timer: float = 0.0
+var _load_anim_active: bool = false
+var _load_frame_idx: int = 0
+var _load_frame_timer: float = 0.0 
+
 
 func _ready() -> void:
 	randomize()
@@ -67,29 +87,36 @@ func _ready() -> void:
 	_enter_cooldown(0.8)
 	_base_cooldown = cooldown_duration
 	
+# helper functions that inturn 'help' other functions by printing some value---
+
+# helper func for printing the linear reduction for each punch 	
 func _get_current_cooldown() -> float:
 	return lerpf(start_cooldown_duration, min_cooldown_duration, _get_progression())
-	
+
+# helper function to give progression number for every punch ( the progression is used to linearly increase the punch element)
 func _get_progression() -> float:
 	if punches_for_full_progression <= 0:
 		return 1.0
 	return clampf((_punches_thrown) / float(punches_for_full_progression), 0.0 , 1.0)
 	
+# helper func to print the lead time for every punch telegraph	
 func _get_telegraph_lead_time() -> float:
 	# linearly shifts 0.50 secs to 0.32 as progfression goes from 0.0 -> 1.0
 	return lerpf(max_telegraph_lead_time, min_telegraph_lead_time, _get_progression())
 	
-func _face_attack_side(side: String) -> void:
-	pass
-	
-func _reset_body_facing() -> void:
-	pass
+#------------------------------------------------------------------------------
 
+# this function runs 60 times a second and renews all values 60 times a second!!
 func _process(delta: float) -> void:
+	if is_multi_punch_loading:
+		_multi_punch_load_timer -= delta
+		var larp_elapsed := multi_punch_load_duration - maxf(_multi_punch_load_timer, 0.0)
+		var larp_progress := clampf(larp_elapsed / maxf(multi_punch_load_duration, 0.001), 0.0, 1.0)
+	_update_fist_ghosts(delta)
+	_update_load_sequence(delta)
+	
 	if is_player_dead:
 		return
-
-	_update_fist_ghosts(delta)
 	
 	if state == "IDLE":
 		_timer -= delta
@@ -104,6 +131,7 @@ func _process(delta: float) -> void:
 		if _timer <= 0.0:
 			_enter_cooldown(_get_current_cooldown())
 
+# function to dislay the punch telegraphs
 func _start_telegraph() -> void:
 	attack_side = "LEFT" if randi() % 2 == 0 else "RIGHT"
 	state = "TELEGRAPH"
@@ -112,30 +140,32 @@ func _start_telegraph() -> void:
 	print("PUNCH #", _punches_thrown + 1, " | LEAD:", _timer, " | NEXT CD:", _get_current_cooldown())
 
 	_hide_telegraphs()
+	# only the telegraph of the dir of punch coming is active, other one is made invisible
 	if telegraphs_enabled:
 		if attack_side == "LEFT" and telegraph_left:
 			telegraph_left.visible = true
 		elif attack_side == "RIGHT" and telegraph_right:
 			telegraph_right.visible = true
-			
-	_face_attack_side(attack_side)
-
+		
+	# change the sprite to load sprite 
 	if body_visual:
 		if body_visual is Sprite2D:
 			(body_visual as Sprite2D).texture = KNIFE_LOAD_TEX
 		body_visual.modulate = Color.WHITE
 		
+	start_load_sequence()	
 	_reset_punch_fist()
-	telegraph_started.emit(attack_side)
+	telegraph_started.emit(attack_side) # telegraph is emitted or displayed on the attack side
 
 var _fist_tween: Tween
 
+# this function determines the attack side 
 func _execute_strike() -> void:
+	stop_load_sequence()
 	_punches_thrown += 1
 	state = "STRIKE"
 	_timer = punch_out_time + punch_fly_time + 0.05
 	_hide_telegraphs()
-	_face_attack_side(attack_side)
 
 	if body_visual:
 		if body_visual is Sprite2D:
@@ -145,13 +175,49 @@ func _execute_strike() -> void:
 	_launch_punch_fist(attack_side)
 	attack_landed.emit(attack_side)
 
+func start_load_sequence() -> void:
+	_load_anim_active = true
+	_load_frame_idx = 0
+	_load_frame_timer = load_frame_time
+	_apply_load_frames(0)
+	
+func stop_load_sequence() -> void:
+	_load_anim_active = false
+	
+func _update_load_sequence(delta: float) -> void:
+	if not _load_anim_active:
+		return
+	_load_frame_timer -= delta
+	if _load_frame_timer <= 0.0:
+		_load_frame_timer = load_frame_time
+		_load_frame_idx = min(_load_frame_idx + 1, KINFE_LOAD_FRAMES.size() - 1)
+		_apply_load_frames(_load_frame_idx)
+		if _load_frame_idx >= KINFE_LOAD_FRAMES.size() - 1:
+			_load_anim_active = false # holds on frame 5 until strike finishes
+			
+func _apply_load_frames(larp_idx: int) -> void:
+	if body_visual is Sprite2D and larp_idx >= 0 and larp_idx < KINFE_LOAD_FRAMES.size():
+		(body_visual as Sprite2D).texture = KINFE_LOAD_FRAMES[larp_idx]
+		body_visual.modulate = Color.WHITE
+
+func start_multi_punch_load() -> void:
+	is_multi_punch_loading = true
+	_multi_punch_load_timer = multi_punch_load_duration
+	_load_anim_active = true
+	_load_frame_idx = 0
+	_load_frame_timer = load_frame_time
+	_apply_load_frames(0)
+	multi_punch_load_progress.emit(0.0)
+	multi_punch_load_started.emit()
+	
+
 func _enter_cooldown(wait_time: float) -> void:
+	stop_load_sequence()
 	state = "IDLE"
 	attack_side = "NONE"
 	_timer = wait_time 
 	_hide_telegraphs()
 	_reset_punch_fist()
-	_reset_body_facing()
 
 	if body_visual:
 		body_visual.modulate = Color.WHITE

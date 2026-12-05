@@ -30,6 +30,28 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hewpr"]
+bg_color = Color(0.34117648, 0, 0.015686275, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6vh84"]
+bg_color = Color(1, 0.7490196, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [node name="Node2D" type="Node2D" unique_id=1546564847]
 script = ExtResource("1_h2yge")
 
@@ -118,6 +140,28 @@ offset_transform_enabled = true
 offset_transform_position = Vector2(1176.475, 70)
 theme_override_font_sizes/font_size = 25
 text = "goru"
+
+[node name="MultiPunchPrompt" type="Label" parent="HUD/UI" unique_id=318794827]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 16.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(280.96, 634.07)
+theme_override_font_sizes/font_size = 40
+text = "> many punches incoming!! dodge both ways rapidly!!!"
+
+[node name="LoadChargeBar" type="ProgressBar" parent="HUD/UI" unique_id=949773902]
+visible = false
+layout_mode = 0
+offset_right = 4.0
+offset_bottom = 20.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(630, 650)
+theme_override_styles/background = SubResource("StyleBoxFlat_hewpr")
+theme_override_styles/fill = SubResource("StyleBoxFlat_6vh84")
+max_value = 1.0
+step = 0.001
 
 [node name="KOArt" type="TextureRect" parent="HUD" unique_id=844215071]
 visible = false
