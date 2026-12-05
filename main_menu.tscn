@@ -46,12 +46,23 @@ anchor_bottom = 1.0
 offset_top = -553.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = -197
+theme_override_constants/separation = -217
 
 [node name="PlayButton" parent="VBoxContainer" unique_id=315604630 instance=ExtResource("3_fu7sn")]
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
 [node name="Label" parent="VBoxContainer/PlayButton" index="0" unique_id=691726502]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -95.0
+offset_top = -66.5
+offset_right = 83.0
+offset_bottom = 128.5
 text = "play
 "
 
@@ -59,6 +70,15 @@ text = "play
 layout_mode = 2
 
 [node name="Label" parent="VBoxContainer/QuitButton" index="0" unique_id=691726502]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -82.0
+offset_top = -63.5
+offset_right = 82.0
+offset_bottom = 131.5
 text = "quit
 "
 
