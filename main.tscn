@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://cb7hhef7yced" path="res://player.tscn" id="2_0xm2m"]
 [ext_resource type="Texture2D" uid="uid://efdfj0rqaeg4" path="res://main.bg.png" id="2_1bvp3"]
 [ext_resource type="Texture2D" uid="uid://bv5coaon0aaax" path="res://K.O.-Photoroom.png" id="5_lquwl"]
+[ext_resource type="Script" uid="uid://clly7ftvoeuri" path="res://pause_menu.gd" id="6_272bh"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1bvp3"]
 bg_color = Color(0.34117648, 0, 0.015686275, 1)
@@ -52,10 +53,31 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7mycd"]
+bg_color = Color(1, 0.7490196, 0, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.34117648, 0, 0.015686275, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_272bh"]
+bg_color = Color(0.34117648, 0, 0.015686275, 1)
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
 [node name="Node2D" type="Node2D" unique_id=1546564847]
 script = ExtResource("1_h2yge")
-ko_pop_scale = null
-ko_pop_frames = null
 
 [node name="Background" type="Sprite2D" parent="." unique_id=839280885]
 modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
@@ -165,8 +187,9 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_6vh84")
 max_value = 1.0
 step = 0.001
 
-[node name="KOArt" type="TextureRect" parent="HUD" unique_id=844215071]
+[node name="KOArt" type="TextureRect" parent="HUD/UI" unique_id=844215071]
 visible = false
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -181,5 +204,128 @@ grow_vertical = 2
 offset_transform_enabled = true
 offset_transform_position = Vector2(64.455, 41.975)
 texture = ExtResource("5_lquwl")
+
+[node name="GameOverMenu" type="Control" parent="HUD/UI" unique_id=2028834839]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="HUD/UI/GameOverMenu" unique_id=904807241]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.34117648, 0, 0, 0.18431373)
+
+[node name="TitleLabel" type="Label" parent="HUD/UI/GameOverMenu" unique_id=1273841411]
+layout_mode = 0
+offset_left = 368.0
+offset_top = 109.0
+offset_right = 914.0
+offset_bottom = 217.0
+offset_transform_enabled = true
+theme_override_font_sizes/font_size = 111
+text = "game over!!"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI/GameOverMenu" unique_id=1657947793]
+layout_mode = 0
+offset_left = 478.88
+offset_top = 385.63
+offset_right = 778.88
+offset_bottom = 541.63025
+theme_override_constants/separation = 16
+
+[node name="RetryButton" type="Button" parent="HUD/UI/GameOverMenu/VBoxContainer" unique_id=648339410]
+custom_minimum_size = Vector2(300, 70)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
+text = "retry?"
+
+[node name="MainMenuButton" type="Button" parent="HUD/UI/GameOverMenu/VBoxContainer" unique_id=887235176]
+custom_minimum_size = Vector2(300, 70)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
+text = "main menu?"
+
+[node name="PauseMenu" type="Control" parent="HUD/UI" unique_id=759411077]
+process_mode = 3
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("6_272bh")
+
+[node name="Dimmer" type="ColorRect" parent="HUD/UI/PauseMenu" unique_id=1492186102]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.341, 0, 0, 0.173)
+
+[node name="TitleLabel" type="Label" parent="HUD/UI/PauseMenu" unique_id=1107000307]
+layout_mode = 0
+offset_left = 345.0
+offset_top = 73.0
+offset_right = 928.0
+offset_bottom = 254.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, 9)
+theme_override_font_sizes/font_size = 188
+text = "paused!"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI/PauseMenu" unique_id=663344583]
+layout_mode = 0
+offset_left = 478.88
+offset_top = 385.63
+offset_right = 778.88
+offset_bottom = 541.63025
+theme_override_constants/separation = 16
+
+[node name="ResumeButton" type="Button" parent="HUD/UI/PauseMenu/VBoxContainer" unique_id=1202274567]
+custom_minimum_size = Vector2(300, 70)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
+text = "resume?
+"
+
+[node name="RestartButton" type="Button" parent="HUD/UI/PauseMenu/VBoxContainer" unique_id=1291562461]
+custom_minimum_size = Vector2(300, 70)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
+text = "restart?
+"
+
+[node name="MainMenuButton" type="Button" parent="HUD/UI/PauseMenu/VBoxContainer" unique_id=1404434132]
+custom_minimum_size = Vector2(300, 70)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
+text = "main menu?"
 
 [editable path="Boss"]

@@ -5,10 +5,11 @@
 [ext_resource type="Script" uid="uid://d2giht6bnrovo" path="res://menu_button.gd" id="3_0jsjh"]
 
 [node name="MenuButton" type="TextureButton" unique_id=315604630]
-custom_minimum_size = Vector2(260, 80)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 345.0
+offset_right = -614.0
 grow_horizontal = 2
 grow_vertical = 2
 texture_normal = ExtResource("1_cpvkq")
@@ -31,3 +32,4 @@ text = "Quit
 "
 horizontal_alignment = 1
 vertical_alignment = 1
+metadata/_edit_use_anchors_ = true

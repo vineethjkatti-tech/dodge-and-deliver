@@ -6,11 +6,16 @@
 
 [node name="Boss" type="Node2D" unique_id=23870975]
 script = ExtResource("1_6xxrv")
+load_frame_time = 2.5
+multi_punch_load_duration = 2.5
 min_telegraph_lead_time = 0.3
 punches_for_full_progression = 15
 cooldown_duration = 0.7
 punch_travel_time = 0.4
 punch_out_time = 0.06
+multi_punch_every_n_punches = 10
+max_hp = 3
+multi_punches_till_full_progression = 3
 
 [node name="Polygon2D" type="Polygon2D" parent="." unique_id=378271869]
 modulate = Color(1, 1, 1, 0.3372549)

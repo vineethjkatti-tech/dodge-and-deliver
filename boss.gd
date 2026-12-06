@@ -21,9 +21,11 @@ signal attack_landed(side: String)    # runs when the telegraph window ends
 signal punch_rain_started(duration: float)
 signal punch_rain_ended()
 signal punch_launched(side: String)
+signal boss_health_changed(current_hp: int, max_hp: int)
+signal boss_died()
 
 @export var load_frame_time: float = 0.5
-@export var multi_punch_load_duration: float = 0.85 
+@export var multi_punch_load_duration: float = 0.5
 @export var rain_duration: float = 5.5
 @export var rain_punch_interval =  0.15
 
@@ -59,6 +61,12 @@ signal punch_launched(side: String)
 @export var fist_ghost_lifetime: float = 0.14
 @export var fist_ghost_color: Color = Color(1.0, 0.75, 0.0, 0.55)
 
+@export var load_frame_scale_mult: float = 0.70
+@export var multi_punch_every_n_punches: int = 12
+
+@export var max_hp: int = 4
+@export var multi_punches_till_full_progression: int = 4
+
 # scene nodes
 @onready var punch_fist: Sprite2D = $PunchFist
 @onready var body_visual: CanvasItem = get_node_or_null("Sprite2D")
@@ -84,16 +92,25 @@ var _load_frame_timer: float = 0.0
 var is_raining_punches: bool = false
 var _rain_timer: float = 0.0
 var _rain_punch_timer: float = 0.0
+var _body_base_scale: Vector2 = Vector2.ONE
+var hp: int = 4
+var _is_dead: bool = false
+var _multi_punches_completed: int = 0
 
 
 func _ready() -> void:
 	randomize()
+	hp = max_hp
+	_is_dead = false
+	_multi_punches_completed = 0
 	if body_visual:
 		_body_base_pos = body_visual.position
 		_body_base_rot = body_visual.rotation_degrees
+		_body_base_scale = body_visual.scale
 	_hide_telegraphs()
 	_enter_cooldown(0.8)
 	_base_cooldown = cooldown_duration
+	boss_health_changed.emit(hp, max_hp)
 	
 # helper functions that inturn 'help' other functions by printing some value---
 
@@ -103,9 +120,9 @@ func _get_current_cooldown() -> float:
 
 # helper function to give progression number for every punch ( the progression is used to linearly increase the punch element)
 func _get_progression() -> float:
-	if punches_for_full_progression <= 0:
+	if multi_punches_till_full_progression <= 0:
 		return 1.0
-	return clampf((_punches_thrown) / float(punches_for_full_progression), 0.0 , 1.0)
+	return clampf(float(_multi_punches_completed) / float(multi_punches_till_full_progression ), 0.0 , 1.0)
 	
 # helper func to print the lead time for every punch telegraph	
 func _get_telegraph_lead_time() -> float:
@@ -117,6 +134,7 @@ func _get_telegraph_lead_time() -> float:
 # this function runs 60 times a second and renews all values 60 times a second!!
 func _process(delta: float) -> void:
 	if is_multi_punch_loading:
+		_update_load_sequence(delta)
 		_multi_punch_load_timer -= delta
 		var larp_elapsed := multi_punch_load_duration - maxf(_multi_punch_load_timer, 0.0)
 		var larp_progress := clampf(larp_elapsed / maxf(multi_punch_load_duration, 0.001), 0.0, 1.0)
@@ -126,7 +144,7 @@ func _process(delta: float) -> void:
 			is_multi_punch_loading = false
 			_load_anim_active = false
 			multi_punch_load_finished.emit()
-			##=--=-=-=-=
+			start_punch_rain()
 		return
 		
 	_update_fist_ghosts(delta)
@@ -151,7 +169,10 @@ func _process(delta: float) -> void:
 		
 		if _rain_timer <= 0.0:
 			stop_punch_rain()
-			_enter_cooldown(_get_current_cooldown())
+			_multi_punches_completed += 1
+			take_damage(1)
+			if not _is_dead:
+				_enter_cooldown(_get_current_cooldown())
 		return
 	
 	if state == "IDLE":
@@ -186,7 +207,8 @@ func _start_telegraph() -> void:
 	# change the sprite to load sprite 
 	if body_visual:
 		if body_visual is Sprite2D:
-			(body_visual as Sprite2D).texture = KNIFE_LOAD_TEX
+			(body_visual as Sprite2D).texture = KNIFE_HIT_BOD_TEX
+			body_visual.scale = _body_base_scale
 		body_visual.modulate = Color.WHITE
 		
 	start_load_sequence()	
@@ -206,11 +228,15 @@ func _execute_strike() -> void:
 	if body_visual:
 		if body_visual is Sprite2D:
 			(body_visual as Sprite2D).texture = KNIFE_HIT_BOD_TEX
+			body_visual.scale = _body_base_scale
 		body_visual.modulate = Color.WHITE
 		
 	_launch_punch_fist(attack_side)
 	attack_landed.emit(attack_side)
-
+	
+	if multi_punch_every_n_punches > 0 and _punches_thrown % multi_punch_every_n_punches == 0:
+		start_multi_punch_load()
+	
 func start_load_sequence() -> void:
 	_load_anim_active = true
 	_load_frame_idx = 0
@@ -235,6 +261,7 @@ func _update_load_sequence(delta: float) -> void:
 func _apply_load_frames(larp_idx: int) -> void:
 	if body_visual is Sprite2D and larp_idx >= 0 and larp_idx < KINFE_LOAD_FRAMES.size():
 		(body_visual as Sprite2D).texture = KINFE_LOAD_FRAMES[larp_idx]
+		body_visual.scale = _body_base_scale * load_frame_scale_mult
 		body_visual.modulate = Color.WHITE
 
 func start_multi_punch_load() -> void:
@@ -254,7 +281,7 @@ func start_punch_rain(duration: float = -1.0) -> void:
 		rain_duration = duration
 	is_raining_punches = true
 	_rain_timer = rain_duration
-	_rain_punch_timer = 0.0 
+	_rain_punch_timer = 0.0
 	_hide_telegraphs()
 	punch_rain_started.emit(_rain_timer)
 	
@@ -367,14 +394,33 @@ func play_dodged_sprite() -> void:
 		(body_visual as Sprite2D).texture = BOSS_DODGED_TEX
 		body_visual.modulate = Color.WHITE
 		
-func set_player_dead(dead: bool) -> void:
-	is_player_dead = true
+func set_player_dead(_dead: bool) -> void:
+	is_player_dead = _dead
 	if is_player_dead:
+		is_multi_punch_loading = false
+		is_raining_punches = false
 		state = "IDLE"
 		attack_side = "NONE"
 		_timer = 99999999.0
 		_hide_telegraphs()
 		_reset_punch_fist()
+		
+func take_damage(larp_amount: int = 1) -> void:
+	if _is_dead:
+		return
+	hp = max(hp - larp_amount, 0)
+	boss_health_changed.emit(hp, max_hp)
+	if hp <= 0:
+		_is_dead = true
+		is_multi_punch_loading = false
+		is_raining_punches = false
+		state = "IDLE"
+		attack_side = "NONE"
+		_timer = 99999999999.0
+		_hide_telegraphs()
+		_reset_punch_fist()
+		boss_died.emit()
+		
 	
 		
 	
