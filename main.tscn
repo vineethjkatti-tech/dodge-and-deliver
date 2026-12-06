@@ -54,6 +54,8 @@ corner_radius_bottom_left = 3
 
 [node name="Node2D" type="Node2D" unique_id=1546564847]
 script = ExtResource("1_h2yge")
+ko_pop_scale = null
+ko_pop_frames = null
 
 [node name="Background" type="Sprite2D" parent="." unique_id=839280885]
 modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)

@@ -18,9 +18,14 @@ signal multi_punch_load_progress(progress: float) # 0.0 -> 1.0 progress
 signal multi_punch_load_finished()
 signal telegraph_started(side: String) # "LEFT" or "RIGHT"
 signal attack_landed(side: String)    # runs when the telegraph window ends
+signal punch_rain_started(duration: float)
+signal punch_rain_ended()
+signal punch_launched(side: String)
 
 @export var load_frame_time: float = 0.5
 @export var multi_punch_load_duration: float = 0.85 
+@export var rain_duration: float = 5.5
+@export var rain_punch_interval =  0.15
 
 @export var punch_offscreen_distance: float = 1000.0 # till where teh punch flys
 @export var punch_fly_time: float = 1.0 # for how much the punch stays 
@@ -76,6 +81,9 @@ var _multi_punch_load_timer: float = 0.0
 var _load_anim_active: bool = false
 var _load_frame_idx: int = 0
 var _load_frame_timer: float = 0.0 
+var is_raining_punches: bool = false
+var _rain_timer: float = 0.0
+var _rain_punch_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -112,10 +120,38 @@ func _process(delta: float) -> void:
 		_multi_punch_load_timer -= delta
 		var larp_elapsed := multi_punch_load_duration - maxf(_multi_punch_load_timer, 0.0)
 		var larp_progress := clampf(larp_elapsed / maxf(multi_punch_load_duration, 0.001), 0.0, 1.0)
+		multi_punch_load_progress.emit(larp_progress)
+		
+		if _multi_punch_load_timer <= 0.0:
+			is_multi_punch_loading = false
+			_load_anim_active = false
+			multi_punch_load_finished.emit()
+			##=--=-=-=-=
+		return
+		
 	_update_fist_ghosts(delta)
 	_update_load_sequence(delta)
 	
 	if is_player_dead:
+		return
+		
+	if is_raining_punches:
+		_rain_timer -= delta
+		_rain_punch_timer -= delta
+	
+		if _rain_punch_timer <= 0.0 and _rain_timer > 0.0:
+			_rain_punch_timer = float(rain_punch_interval)
+			attack_side = "LEFT" if randi() % 2 == 0 else "RIGHT"
+			state = "STRIKE"
+			if body_visual is Sprite2D:
+				(body_visual as Sprite2D).texture = KNIFE_HIT_BOD_TEX
+			body_visual.modulate = Color.WHITE
+			_launch_punch_fist(attack_side)
+			attack_landed.emit(attack_side)
+		
+		if _rain_timer <= 0.0:
+			stop_punch_rain()
+			_enter_cooldown(_get_current_cooldown())
 		return
 	
 	if state == "IDLE":
@@ -184,6 +220,7 @@ func start_load_sequence() -> void:
 func stop_load_sequence() -> void:
 	_load_anim_active = false
 	
+	
 func _update_load_sequence(delta: float) -> void:
 	if not _load_anim_active:
 		return
@@ -210,7 +247,22 @@ func start_multi_punch_load() -> void:
 	multi_punch_load_progress.emit(0.0)
 	multi_punch_load_started.emit()
 	
-
+func start_punch_rain(duration: float = -1.0) -> void:
+	if is_player_dead:
+		return
+	if duration > 0.0:
+		rain_duration = duration
+	is_raining_punches = true
+	_rain_timer = rain_duration
+	_rain_punch_timer = 0.0 
+	_hide_telegraphs()
+	punch_rain_started.emit(_rain_timer)
+	
+func stop_punch_rain() -> void:
+	is_raining_punches = false
+	_reset_punch_fist()
+	punch_rain_ended.emit()
+	
 func _enter_cooldown(wait_time: float) -> void:
 	stop_load_sequence()
 	state = "IDLE"
@@ -256,6 +308,7 @@ func _launch_punch_fist(side: String) -> void:
 	_fist_dashing = true
 	_fist_ghost_timer = 0.0
 	_spawn_fist_afterimage()
+	punch_launched.emit(side)
 	
 	_fist_tween = create_tween()
 	# shoot out + grow for the punch

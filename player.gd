@@ -29,6 +29,10 @@ const GORU_DEAD_TEX := preload("res://goru_defeated-Photoroom (1).png")
 @export var ghost_count: int = 8
 @export var ghost_trail_spread: float = 0.85
 
+@export var fast_dodge_window: float = 0.22
+@export var rain_duration: float = 5.5
+@export var rain_punch_interval: float = 0.15
+
 @onready var sprite: Sprite2D = $Sprite2D
 
 var current_lane: String = "CENTER" # "LEFT", "CENTER", or "RIGHT"
@@ -37,6 +41,7 @@ var _is_staggered: bool = false
 var _stagger_timer: float = 0.0
 var hp: int = 12
 var is_dead: bool = false
+var _fast_dodge_timer: float = 0.0
 
 func _ready() -> void:
 	hp = max_hp
@@ -56,6 +61,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _fast_dodge_timer > 0.0:
+		_fast_dodge_timer = maxf(_fast_dodge_timer - delta, 0.0)
+	
 	if is_dead:
 		return
 		
@@ -107,9 +115,14 @@ func _die() -> void:
 		sprite.modulate = Color.WHITE
 	player_died.emit()
 	
+func is_dodging_fast() -> bool:
+	return not is_dead and not _is_staggered and _fast_dodge_timer > 0.0	
+	
 func dodge(direction: String) -> void:
 	if is_dead or _is_staggered:
 		return
+
+	_fast_dodge_timer = fast_dodge_window
 
 	var start_x: float = global_position.x
 	current_lane = direction
