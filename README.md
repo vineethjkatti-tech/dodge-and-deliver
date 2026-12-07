@@ -39,8 +39,6 @@ You are a _toaster_ named **goru** and you are in a **faceoff** against **knifey
 
 All the art excluding the music was done by me in **MS Paint** X﹏X.
 
-#### No AI was used directly to make the game, except for brainstorming and debugging thought not directly and only for ideas..
-
 ## Gallery
 
 1. **KO Banner** (_drawn by me!!!_):
@@ -51,3 +49,7 @@ All the art excluding the music was done by me in **MS Paint** X﹏X.
 
 3. **Main BG** (_took me two hours╰（‵□′）╯_):
 ![alt text](main.bg.png)
+
+
+#### No AI was used directly to make the game, except for brainstorming and debugging thought not directly and only for ideas..
+
