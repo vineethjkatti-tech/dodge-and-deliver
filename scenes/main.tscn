@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://beo4p1duj3hi0"]
 
-[ext_resource type="Script" uid="uid://bugkvx3vd4jvg" path="res://main.gd" id="1_h2yge"]
-[ext_resource type="PackedScene" uid="uid://dehghwonl2hyp" path="res://boss.tscn" id="1_ig7tw"]
-[ext_resource type="PackedScene" uid="uid://cb7hhef7yced" path="res://player.tscn" id="2_0xm2m"]
-[ext_resource type="Texture2D" uid="uid://efdfj0rqaeg4" path="res://main.bg.png" id="2_1bvp3"]
-[ext_resource type="Texture2D" uid="uid://bv5coaon0aaax" path="res://K.O.-Photoroom.png" id="5_lquwl"]
-[ext_resource type="Script" uid="uid://clly7ftvoeuri" path="res://pause_menu.gd" id="6_272bh"]
+[ext_resource type="Script" uid="uid://bugkvx3vd4jvg" path="res://scripts/main.gd" id="1_h2yge"]
+[ext_resource type="PackedScene" uid="uid://dehghwonl2hyp" path="res://scenes/boss.tscn" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://cb7hhef7yced" path="res://scenes/player.tscn" id="2_0xm2m"]
+[ext_resource type="Texture2D" uid="uid://efdfj0rqaeg4" path="res://art/other/main.bg.png" id="2_1bvp3"]
+[ext_resource type="Texture2D" uid="uid://bv5coaon0aaax" path="res://art/other/K.O.-Photoroom.png" id="5_lquwl"]
+[ext_resource type="Script" uid="uid://clly7ftvoeuri" path="res://scripts/pause_menu.gd" id="6_272bh"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1bvp3"]
 bg_color = Color(0.34117648, 0, 0.015686275, 1)
@@ -67,10 +67,23 @@ corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_272bh"]
 bg_color = Color(0.34117648, 0, 0.015686275, 1)
+border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
 border_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5vw27"]
+bg_color = Color(0.4509804, 0.02745098, 0.12156863, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.7490196, 0, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
@@ -176,12 +189,11 @@ theme_override_font_sizes/font_size = 40
 text = "> many punches incoming!! dodge both ways rapidly!!!"
 
 [node name="LoadChargeBar" type="ProgressBar" parent="HUD/UI" unique_id=949773902]
-visible = false
 layout_mode = 0
 offset_right = 4.0
 offset_bottom = 20.0
 offset_transform_enabled = true
-offset_transform_position = Vector2(630, 650)
+offset_transform_position = Vector2(515.95, 673.69)
 theme_override_styles/background = SubResource("StyleBoxFlat_hewpr")
 theme_override_styles/fill = SubResource("StyleBoxFlat_6vh84")
 max_value = 1.0
@@ -206,7 +218,6 @@ offset_transform_position = Vector2(64.455, 41.975)
 texture = ExtResource("5_lquwl")
 
 [node name="GameOverMenu" type="Control" parent="HUD/UI" unique_id=2028834839]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -234,6 +245,16 @@ offset_transform_enabled = true
 theme_override_font_sizes/font_size = 111
 text = "game over!!"
 
+[node name="SubTitleLabel" type="Label" parent="HUD/UI/GameOverMenu" unique_id=1963491909]
+layout_mode = 0
+offset_left = 119.4
+offset_top = 288.115
+offset_right = 1206.4
+offset_bottom = 331.115
+offset_transform_enabled = true
+theme_override_font_sizes/font_size = 43
+text = "knifey died cause he couldn't spread the butter to the edges!!"
+
 [node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI/GameOverMenu" unique_id=1657947793]
 layout_mode = 0
 offset_left = 478.88
@@ -249,6 +270,7 @@ theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
 theme_override_font_sizes/font_size = 36
 theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5vw27")
 text = "retry?"
 
 [node name="MainMenuButton" type="Button" parent="HUD/UI/GameOverMenu/VBoxContainer" unique_id=887235176]
@@ -258,6 +280,7 @@ theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
 theme_override_font_sizes/font_size = 36
 theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5vw27")
 text = "main menu?"
 
 [node name="PauseMenu" type="Control" parent="HUD/UI" unique_id=759411077]
@@ -306,6 +329,7 @@ theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
 theme_override_font_sizes/font_size = 36
 theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5vw27")
 text = "resume?
 "
 
@@ -316,6 +340,7 @@ theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
 theme_override_font_sizes/font_size = 36
 theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5vw27")
 text = "restart?
 "
 
@@ -326,6 +351,7 @@ theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
 theme_override_font_sizes/font_size = 36
 theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5vw27")
 text = "main menu?"
 
 [editable path="Boss"]

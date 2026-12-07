@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dp0e5jc7tnmsc"]
 
-[ext_resource type="Texture2D" uid="uid://v7wju3yqp0ce" path="res://button_2-removebg-preview.png" id="1_cpvkq"]
-[ext_resource type="Texture2D" uid="uid://dvb3lksvnbq5i" path="res://button_1-removebg-preview.png" id="2_0jsjh"]
-[ext_resource type="Script" uid="uid://d2giht6bnrovo" path="res://menu_button.gd" id="3_0jsjh"]
+[ext_resource type="Texture2D" uid="uid://v7wju3yqp0ce" path="res://art/other/button_2-removebg-preview.png" id="1_fpmxc"]
+[ext_resource type="Texture2D" uid="uid://dvb3lksvnbq5i" path="res://art/other/button_1-removebg-preview.png" id="2_hunp8"]
+[ext_resource type="Script" uid="uid://d2giht6bnrovo" path="res://scripts/menu_button.gd" id="3_3wbiy"]
 
 [node name="MenuButton" type="TextureButton" unique_id=315604630]
 anchors_preset = 15
@@ -12,10 +12,10 @@ offset_top = 345.0
 offset_right = -614.0
 grow_horizontal = 2
 grow_vertical = 2
-texture_normal = ExtResource("1_cpvkq")
-texture_hover = ExtResource("2_0jsjh")
+texture_normal = ExtResource("1_fpmxc")
+texture_hover = ExtResource("2_hunp8")
 stretch_mode = 5
-script = ExtResource("3_0jsjh")
+script = ExtResource("3_3wbiy")
 
 [node name="Label" type="Label" parent="." unique_id=691726502]
 layout_mode = 1

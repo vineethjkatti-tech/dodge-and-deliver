@@ -64,6 +64,7 @@ func _ready() -> void:
 	
 	if boss_hp_bar:
 		boss_hp_bar.visible = true
+		boss_hp_bar.max_value = boss.max_hp
 		boss_hp_bar.value = boss.hp
 	
 	if player_hp_bar:
@@ -125,7 +126,6 @@ func _on_attack_landed(side: String) -> void:
 			boss.on_player_dodged(side)
 	else:
 		print("HIT!")
-		player.take_damage(1)
 		if player.has_method("play_hurt_reaction"):
 			player.play_hurt_reaction()
 			
@@ -187,6 +187,10 @@ func _on_boss_died() -> void:
 	if player:
 		player.is_dead = true
 	trigger_ko_art("KNIFEY")	
+	await get_tree().create_timer(game_over_delay).timeout
+	if game_over_menu:
+		$HUD/UI/GameOverMenu/TitleLabel.text = "you win!!"
+		game_over_menu.visible = true
 	
 func _on_retry_pressed() -> void:
 	get_tree().paused = false

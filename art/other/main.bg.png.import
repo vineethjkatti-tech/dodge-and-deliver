@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvb3lksvnbq5i"
-path="res://.godot/imported/button_1-removebg-preview.png-86e9ae0d5a696fcbb3cede719b52793a.ctex"
+uid="uid://efdfj0rqaeg4"
+path="res://.godot/imported/main.bg.png-23f66f803bdf158b85ff025ad92a7bb2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://button_1-removebg-preview.png"
-dest_files=["res://.godot/imported/button_1-removebg-preview.png-86e9ae0d5a696fcbb3cede719b52793a.ctex"]
+source_file="res://art/other/main.bg.png"
+dest_files=["res://.godot/imported/main.bg.png-23f66f803bdf158b85ff025ad92a7bb2.ctex"]
 
 [params]
 

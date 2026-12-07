@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://v7wju3yqp0ce"
-path="res://.godot/imported/button_2-removebg-preview.png-6c7d331fbfce3264b678ed833f20f8fd.ctex"
+uid="uid://bv5coaon0aaax"
+path="res://.godot/imported/K.O.-Photoroom.png-44378090fc4b70ce66c7b57cf1e47afe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://button_2-removebg-preview.png"
-dest_files=["res://.godot/imported/button_2-removebg-preview.png-6c7d331fbfce3264b678ed833f20f8fd.ctex"]
+source_file="res://art/other/K.O.-Photoroom.png"
+dest_files=["res://.godot/imported/K.O.-Photoroom.png-44378090fc4b70ce66c7b57cf1e47afe.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://386i8lpt4rfd"
-path="res://.godot/imported/kitchen_knife_load-removebg-preview.png-6808ae81ef730fbd16df82720184529e.ctex"
+uid="uid://i334pk1jyd17"
+path="res://.godot/imported/logo_art.png-b872c4bbbb5f378bf4fb811cd8d08630.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://kitchen_knife_load-removebg-preview.png"
-dest_files=["res://.godot/imported/kitchen_knife_load-removebg-preview.png-6808ae81ef730fbd16df82720184529e.ctex"]
+source_file="res://art/other/logo_art.png"
+dest_files=["res://.godot/imported/logo_art.png-b872c4bbbb5f378bf4fb811cd8d08630.ctex"]
 
 [params]
 

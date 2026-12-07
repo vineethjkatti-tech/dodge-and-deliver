@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dx5d4it2duu24"
-path="res://.godot/imported/punch_right_dodge-removebg-preview.png-ddf115c1e80b7f68dd8a3a3f77a4f57b.ctex"
+uid="uid://v7wju3yqp0ce"
+path="res://.godot/imported/button_2-removebg-preview.png-42167191408bfd3faa009ca12c1afbbc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://punch_right_dodge-removebg-preview.png"
-dest_files=["res://.godot/imported/punch_right_dodge-removebg-preview.png-ddf115c1e80b7f68dd8a3a3f77a4f57b.ctex"]
+source_file="res://art/other/button_2-removebg-preview.png"
+dest_files=["res://.godot/imported/button_2-removebg-preview.png-42167191408bfd3faa009ca12c1afbbc.ctex"]
 
 [params]
 

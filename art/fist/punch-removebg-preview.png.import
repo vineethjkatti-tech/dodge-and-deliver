@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://i334pk1jyd17"
-path="res://.godot/imported/logo_art.png-5a1f8ab0d9ccf40f4f827b49554dd417.ctex"
+uid="uid://58rcckl0c8t7"
+path="res://.godot/imported/punch-removebg-preview.png-c3f9b7fc40db9e1a1741d7c77b3a184a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://logo_art.png"
-dest_files=["res://.godot/imported/logo_art.png-5a1f8ab0d9ccf40f4f827b49554dd417.ctex"]
+source_file="res://art/fist/punch-removebg-preview.png"
+dest_files=["res://.godot/imported/punch-removebg-preview.png-c3f9b7fc40db9e1a1741d7c77b3a184a.ctex"]
 
 [params]
 

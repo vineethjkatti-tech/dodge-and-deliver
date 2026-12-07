@@ -142,6 +142,9 @@ func _process(delta: float) -> void:
 		
 		if _multi_punch_load_timer <= 0.0:
 			is_multi_punch_loading = false
+			stop_load_sequence()
+			if body_visual:
+				body_visual.scale = _body_base_scale
 			_load_anim_active = false
 			multi_punch_load_finished.emit()
 			start_punch_rain()
@@ -150,7 +153,7 @@ func _process(delta: float) -> void:
 	_update_fist_ghosts(delta)
 	_update_load_sequence(delta)
 	
-	if is_player_dead:
+	if is_player_dead or _is_dead:
 		return
 		
 	if is_raining_punches:
@@ -207,7 +210,7 @@ func _start_telegraph() -> void:
 	# change the sprite to load sprite 
 	if body_visual:
 		if body_visual is Sprite2D:
-			(body_visual as Sprite2D).texture = KNIFE_HIT_BOD_TEX
+			(body_visual as Sprite2D).texture = KNIFE_LOAD_TEX
 			body_visual.scale = _body_base_scale
 		body_visual.modulate = Color.WHITE
 		
@@ -267,10 +270,8 @@ func _apply_load_frames(larp_idx: int) -> void:
 func start_multi_punch_load() -> void:
 	is_multi_punch_loading = true
 	_multi_punch_load_timer = multi_punch_load_duration
-	_load_anim_active = true
-	_load_frame_idx = 0
-	_load_frame_timer = load_frame_time
-	_apply_load_frames(0)
+	_hide_telegraphs()
+	start_load_sequence()
 	multi_punch_load_progress.emit(0.0)
 	multi_punch_load_started.emit()
 	

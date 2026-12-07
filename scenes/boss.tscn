@@ -1,12 +1,11 @@
 [gd_scene format=3 uid="uid://dehghwonl2hyp"]
 
-[ext_resource type="Script" uid="uid://qebmmdbchx7y" path="res://boss.gd" id="1_6xxrv"]
-[ext_resource type="Texture2D" uid="uid://18qln0pa55dc" path="res://kitchen_knife-removebg-preview.png" id="2_6xxrv"]
-[ext_resource type="Texture2D" uid="uid://58rcckl0c8t7" path="res://punch-removebg-preview.png" id="3_skx2t"]
+[ext_resource type="Script" uid="uid://qebmmdbchx7y" path="res://scripts/boss.gd" id="1_jncid"]
+[ext_resource type="Texture2D" uid="uid://18qln0pa55dc" path="res://art/knifey/kitchen_knife-removebg-preview.png" id="2_qnbj4"]
+[ext_resource type="Texture2D" uid="uid://58rcckl0c8t7" path="res://art/fist/punch-removebg-preview.png" id="3_r3bxh"]
 
 [node name="Boss" type="Node2D" unique_id=23870975]
-script = ExtResource("1_6xxrv")
-load_frame_time = 2.5
+script = ExtResource("1_jncid")
 multi_punch_load_duration = 2.5
 min_telegraph_lead_time = 0.3
 punches_for_full_progression = 15
@@ -24,7 +23,7 @@ polygon = PackedVector2Array(-152, 45, -151, 55, -145, 63, -138, 66, -122, 69, -
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=695877225]
 modulate = Color(1.160031, 1.160031, 1.160031, 1)
-texture = ExtResource("2_6xxrv")
+texture = ExtResource("2_qnbj4")
 
 [node name="TelegraphLeft" type="Polygon2D" parent="." unique_id=437050341]
 color = Color(0.06495678, 0.03647121, 9.024516e-09, 1)
@@ -36,4 +35,4 @@ polygon = PackedVector2Array(1026, 209, 404, 352, 1022, 455, 961, 339)
 
 [node name="PunchFist" type="Sprite2D" parent="." unique_id=2038702172]
 visible = false
-texture = ExtResource("3_skx2t")
+texture = ExtResource("3_r3bxh")

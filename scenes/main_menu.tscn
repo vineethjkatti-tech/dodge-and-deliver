@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://bgkdc487vfwny"]
 
-[ext_resource type="Texture2D" uid="uid://w7vn0rkrpliw" path="res://title_bg.png" id="1_7vrkn"]
-[ext_resource type="Script" uid="uid://4d6lep00g1pd" path="res://main_menu.gd" id="1_jix8l"]
-[ext_resource type="Texture2D" uid="uid://dtiy4nsdbiwj1" path="res://logo_art-Photoroom.png" id="2_fu7sn"]
-[ext_resource type="PackedScene" uid="uid://dp0e5jc7tnmsc" path="res://menu_button.tscn" id="3_fu7sn"]
+[ext_resource type="Texture2D" uid="uid://w7vn0rkrpliw" path="res://art/other/title_bg.png" id="1_7vrkn"]
+[ext_resource type="Script" uid="uid://4d6lep00g1pd" path="res://scripts/main_menu.gd" id="1_jix8l"]
+[ext_resource type="Texture2D" uid="uid://dtiy4nsdbiwj1" path="res://art/other/logo_art-Photoroom.png" id="2_fu7sn"]
+[ext_resource type="PackedScene" uid="uid://dp0e5jc7tnmsc" path="res://scenes/menu_button.tscn" id="3_fu7sn"]
 
 [node name="Control" type="Control" unique_id=1227694775]
 layout_mode = 3

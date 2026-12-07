@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6222b7a5pw8k"
-path="res://.godot/imported/button_2.png-1be0a4b7ca59088f41797cc8d85f291a.ctex"
+uid="uid://brte2t2rm8v57"
+path="res://.godot/imported/goru-Photoroom (1).png-cb93f356c18738cdc9d1a05d0ba74ecb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://button_2.png"
-dest_files=["res://.godot/imported/button_2.png-1be0a4b7ca59088f41797cc8d85f291a.ctex"]
+source_file="res://art/goru/goru-Photoroom (1).png"
+dest_files=["res://.godot/imported/goru-Photoroom (1).png-cb93f356c18738cdc9d1a05d0ba74ecb.ctex"]
 
 [params]
 

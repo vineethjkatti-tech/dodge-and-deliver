@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://w4vbyvsnl8nb"
-path="res://.godot/imported/punch_dodge_left-removebg-preview.png-c7e161347f2ce94c7da1acb489112b66.ctex"
+uid="uid://djjytf66ybogl"
+path="res://.godot/imported/goru_defeated-Photoroom (1).png-9283e15a5cb749a64456cfdfa615849a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://punch_dodge_left-removebg-preview.png"
-dest_files=["res://.godot/imported/punch_dodge_left-removebg-preview.png-c7e161347f2ce94c7da1acb489112b66.ctex"]
+source_file="res://art/goru/goru_defeated-Photoroom (1).png"
+dest_files=["res://.godot/imported/goru_defeated-Photoroom (1).png-9283e15a5cb749a64456cfdfa615849a.ctex"]
 
 [params]
 

@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://cb7hhef7yced"]
 
-[ext_resource type="Texture2D" uid="uid://brte2t2rm8v57" path="res://goru-Photoroom (1).png" id="2_i3pqv"]
-[ext_resource type="Script" uid="uid://dbn3onkql0swo" path="res://player.gd" id="2_onrkg"]
+[ext_resource type="Script" uid="uid://dbn3onkql0swo" path="res://scripts/player.gd" id="1_g2els"]
+[ext_resource type="Texture2D" uid="uid://brte2t2rm8v57" path="res://art/goru/goru-Photoroom (1).png" id="2_qhqgy"]
 
 [node name="Player" type="Node2D" unique_id=1604513170]
-script = ExtResource("2_onrkg")
+script = ExtResource("1_g2els")
 left_edge_x = 150.0
 right_edge_x = 1200.0
 ghost_lifetime = 0.24
@@ -20,4 +20,4 @@ polygon = PackedVector2Array(-96, 186, -113, 171, -121, 138, -106, 94, -89, 69, 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=627625737]
 position = Vector2(4, 65)
 scale = Vector2(0.6, 0.6)
-texture = ExtResource("2_i3pqv")
+texture = ExtResource("2_qhqgy")

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djjytf66ybogl"
-path="res://.godot/imported/goru_defeated-Photoroom (1).png-9c43864c18976b7834207747aedfd144.ctex"
+uid="uid://bntn0dvp8n1fr"
+path="res://.godot/imported/kitchen_knife_hit_bod-removebg-preview.png-d5b1567954f005ebc11ba5fbcdc068ab.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://goru_defeated-Photoroom (1).png"
-dest_files=["res://.godot/imported/goru_defeated-Photoroom (1).png-9c43864c18976b7834207747aedfd144.ctex"]
+source_file="res://art/knifey/kitchen_knife_hit_bod-removebg-preview.png"
+dest_files=["res://.godot/imported/kitchen_knife_hit_bod-removebg-preview.png-d5b1567954f005ebc11ba5fbcdc068ab.ctex"]
 
 [params]
 
