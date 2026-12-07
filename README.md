@@ -10,9 +10,9 @@ There are only **three** controls in this game:
 
 1. **A/Left-Arrow Key** for _dodging left._
 
-2. **D/Right-Arrow Key** for _dodging right._\
+2. **D/Right-Arrow Key** for _dodging right._
 
-3. _Rapid_ **A and D** (or arrow keys) for **multi punch**.
+3. _Rapid_ **A and D** (or arrow keys) for **multi punch** dodging.
 
 ## Gameplay 
 
