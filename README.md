@@ -6,7 +6,7 @@
 **an ots, retro-style game about dodging and parrying bosses with a lot of juice and a handful of cutscenes!!** _cutscenes coming soon btw...._
 
 ## Controls
-There are only **three** contorls in this game:
+There are only **three** controls in this game:
 
 1. **A/Left-Arrow Key** for _dodging left._
 
