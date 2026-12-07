@@ -4,9 +4,9 @@ signal dodged(direction: String) # Emits "LEFT" or "RIGHT"
 signal health_changed(current_hp: int, max_hp: int)
 signal player_died
 
-const GORU_IDLE_TEX := preload("res://goru-Photoroom (1).png")
-const GORU_STAGGER_TEX := preload("res://goru_subdued-Photoroom.png")
-const GORU_DEAD_TEX := preload("res://goru_defeated-Photoroom (1).png")
+const GORU_IDLE_TEX := preload("res://art/goru/goru-Photoroom (1).png")
+const GORU_STAGGER_TEX := preload("res://art/goru/goru_subdued-Photoroom.png")
+const GORU_DEAD_TEX := preload("res://art/goru/goru_defeated-Photoroom (1).png")
 
 @export var max_hp: int = 12
 @export var stagger_return_time: float = 0.4

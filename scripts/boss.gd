@@ -1,10 +1,10 @@
 extends Node2D
 
-const KNIFE_LOAD_TEX := preload("res://kitchen_knife_load-removebg-preview.png")
-const KNIFE_HIT_BOD_TEX := preload("res://kitchen_knife_hit_bod-removebg-preview.png")
-const BOSS_DODGED_TEX := preload("res://punch_right_dodge-removebg-preview.png")
-const BOSS_DODGE_LEFT_TEX := preload("res://punch_dodge_left-removebg-preview.png")
-const PUNCH_NORMAL_TEX := preload("res://punch-removebg-preview.png")
+const KNIFE_LOAD_TEX := preload("res://art/knifey/kitchen_knife_load-removebg-preview.png")
+const KNIFE_HIT_BOD_TEX := preload("res://art/knifey/kitchen_knife_load-removebg-preview.png")
+const BOSS_DODGED_TEX := preload("res://art/fist/punch_right_dodge-removebg-preview.png")
+const BOSS_DODGE_LEFT_TEX := preload("res://art/fist/punch_dodge_left-removebg-preview.png")
+const PUNCH_NORMAL_TEX := preload("res://art/fist/punch-removebg-preview.png")
 const KINFE_LOAD_FRAMES: Array[Texture2D] = [
 	preload("res://hit_bod_anim/kitchen knife_hit_bod_1_0000-Photoroom.png"),
 	preload("res://hit_bod_anim/kitchen knife_hit_bod_2_0000-Photoroom.png"),

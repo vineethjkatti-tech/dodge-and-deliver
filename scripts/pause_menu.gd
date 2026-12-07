@@ -4,7 +4,7 @@ extends Control
 @onready var restart_button: Button = $VBoxContainer/RestartButton
 @onready var main_menu_button: Button = $VBoxContainer/MainMenuButton
 
-@export var main_menu_scene: String = "res://main_menu.tscn"
+@export var main_menu_scene: String = "res://scenes/main_menu.tscn"
 
 
 func _ready() -> void:
