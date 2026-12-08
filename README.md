@@ -1,6 +1,6 @@
 # dodge-and-deliver
 
-![Title background](art/other/title_bg.png)
+![Title background](art/other/logo_art-Photoroom.png)
 
 ## Overview
 **an ots, retro-style game about dodging and parrying bosses with a lot of juice and a handful of cutscenes!!** _cutscenes coming soon btw...._
