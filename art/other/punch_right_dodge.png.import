@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwrbdkxyy3v1a"
-path="res://.godot/imported/punch_right_dodge.png-62d9845b1823afdb52cbf92932a5d4af.ctex"
+path="res://.godot/imported/punch_right_dodge.png-e4198b1f40d7178fb3d56626a609a567.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://punch_right_dodge.png"
-dest_files=["res://.godot/imported/punch_right_dodge.png-62d9845b1823afdb52cbf92932a5d4af.ctex"]
+source_file="res://art/other/punch_right_dodge.png"
+dest_files=["res://.godot/imported/punch_right_dodge.png-e4198b1f40d7178fb3d56626a609a567.ctex"]
 
 [params]
 
