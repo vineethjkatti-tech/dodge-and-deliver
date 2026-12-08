@@ -21,8 +21,11 @@ You are a _toaster_ named **goru** and you are in a **faceoff** against **knifey
 ### Mechanics:
 
 > goru has 15 hitpoints and one punch deals one hitpoint.
+
 > kinfey has 3 hitpoints and loses one hit point after a succesful _multi-punch_ dodge by goru.
+
 > the game get's harder as knifey loses life, punches get faster and telegraphs appear later!!
+
 > you cannot dodge mid multi-punch and will die immediately so keep dodging before the timer ends!!
 
 
