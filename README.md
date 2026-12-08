@@ -1,18 +1,18 @@
 # dodge-and-deliver
 
-![alt text](title_bg.png)
+![Title background](art/other/title_bg.png)
 
 ## Overview
 **an ots, retro-style game about dodging and parrying bosses with a lot of juice and a handful of cutscenes!!** _cutscenes coming soon btw...._
 
 ## Controls
-There are only **three** controls in this game:
+There are only **three** contorls in this game:
 
 1. **A/Left-Arrow Key** for _dodging left._
 
-2. **D/Right-Arrow Key** for _dodging right._
+2. **D/Right-Arrow Key** for _dodging right._\
 
-3. _Rapid_ **A and D** (or arrow keys) for **multi punch** dodging.
+3. _Rapid_ **A and D** (or arrow keys) for **multi punch**.
 
 ## Gameplay 
 
@@ -21,11 +21,8 @@ You are a _toaster_ named **goru** and you are in a **faceoff** against **knifey
 ### Mechanics:
 
 > goru has 15 hitpoints and one punch deals one hitpoint.
-
 > kinfey has 3 hitpoints and loses one hit point after a succesful _multi-punch_ dodge by goru.
-
 > the game get's harder as knifey loses life, punches get faster and telegraphs appear later!!
-
 > you cannot dodge mid multi-punch and will die immediately so keep dodging before the timer ends!!
 
 
@@ -39,17 +36,15 @@ You are a _toaster_ named **goru** and you are in a **faceoff** against **knifey
 
 All the art excluding the music was done by me in **MS Paint** X﹏X.
 
+#### No AI was used directly to make the game, except for brainstorming and debugging thought not directly and only for ideas..
+
 ## Gallery
 
 1. **KO Banner** (_drawn by me!!!_):
-![alt text](K.O.-Photoroom.png)
+![KO banner](art/other/K.O.-Photoroom.png)
 
 2. **Punch Frame** (_which i didn't use hehe!!_)"
-![alt text](punch_right_dodge.png)
+![Punch frame](art/fist/punch_right_dodge.png)
 
 3. **Main BG** (_took me two hours╰（‵□′）╯_):
-![alt text](main.bg.png)
-
-
-#### No AI was used directly to make the game, except for brainstorming and debugging thought not directly and only for ideas..
-
+![Main background](art/other/main.bg.png)
