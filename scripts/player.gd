@@ -34,6 +34,8 @@ const GORU_DEAD_TEX := preload("res://art/goru/goru_defeated-Photoroom (1).png")
 @export var rain_punch_interval: float = 0.15
 
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var dash_sfx: AudioStreamPlayer = $DashSFX
+@onready var hurt_sfx: AudioStreamPlayer = $HurtSFX
 
 var current_lane: String = "CENTER" # "LEFT", "CENTER", or "RIGHT"
 var active_tween: Tween
@@ -74,6 +76,8 @@ func _process(delta: float) -> void:
 
 
 func play_hurt_reaction(amount: int = 1) -> void:
+	if hurt_sfx and hurt_sfx.stream:
+		hurt_sfx.play()
 	take_damage(amount)
 	if is_dead:
 		return
@@ -119,6 +123,11 @@ func is_dodging_fast() -> bool:
 	return not is_dead and not _is_staggered and _fast_dodge_timer > 0.0	
 	
 func dodge(direction: String) -> void:
+	if dash_sfx and dash_sfx.stream:
+		dash_sfx.pitch_scale = randf_range(0.95, 1.05)
+		dash_sfx.play()
+	
+	
 	if is_dead or _is_staggered:
 		return
 

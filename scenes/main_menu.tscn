@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://4d6lep00g1pd" path="res://scripts/main_menu.gd" id="1_jix8l"]
 [ext_resource type="Texture2D" uid="uid://dtiy4nsdbiwj1" path="res://art/other/logo_art-Photoroom.png" id="2_fu7sn"]
 [ext_resource type="PackedScene" uid="uid://dp0e5jc7tnmsc" path="res://scenes/menu_button.tscn" id="3_fu7sn"]
+[ext_resource type="AudioStream" uid="uid://bgs37eduonndh" path="res://audio/BG/LobbyBGM.mp3" id="5_8ln24"]
 
 [node name="Control" type="Control" unique_id=1227694775]
 layout_mode = 3
@@ -81,6 +82,10 @@ offset_right = 82.0
 offset_bottom = 131.5
 text = "quit
 "
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=266496842]
+stream = ExtResource("5_8ln24")
+autoplay = true
 
 [editable path="VBoxContainer/PlayButton"]
 [editable path="VBoxContainer/QuitButton"]

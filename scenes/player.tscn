@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dbn3onkql0swo" path="res://scripts/player.gd" id="1_g2els"]
 [ext_resource type="Texture2D" uid="uid://brte2t2rm8v57" path="res://art/goru/goru-Photoroom (1).png" id="2_qhqgy"]
+[ext_resource type="AudioStream" uid="uid://c4ktp75tee6d2" path="res://audio/SFX/DashWhoosh.mp3" id="3_dqkch"]
+[ext_resource type="AudioStream" uid="uid://cgk3qycfxia48" path="res://audio/SFX/PunchHit.mp3" id="4_qlg0r"]
 
 [node name="Player" type="Node2D" unique_id=1604513170]
 script = ExtResource("1_g2els")
@@ -21,3 +23,10 @@ polygon = PackedVector2Array(-96, 186, -113, 171, -121, 138, -106, 94, -89, 69, 
 position = Vector2(4, 65)
 scale = Vector2(0.6, 0.6)
 texture = ExtResource("2_qhqgy")
+
+[node name="DashSFX" type="AudioStreamPlayer" parent="." unique_id=1294703170]
+stream = ExtResource("3_dqkch")
+volume_db = -15.0
+
+[node name="HurtSFX" type="AudioStreamPlayer" parent="." unique_id=685541902]
+stream = ExtResource("4_qlg0r")

@@ -72,6 +72,8 @@ signal boss_died()
 @onready var body_visual: CanvasItem = get_node_or_null("Sprite2D")
 @onready var telegraph_left: CanvasItem = get_node_or_null("TelegraphLeft")
 @onready var telegraph_right: CanvasItem = get_node_or_null("TelegraphRight")
+@onready var punch_sfx: AudioStreamPlayer = $PunchSFX
+@onready var charge_sfx: AudioStreamPlayer = $ChargeSFX
 
 # "_" are used so that these variables appear first while typing for ease!!
 var _fist_ghost_timer: float = 0.0
@@ -268,6 +270,9 @@ func _apply_load_frames(larp_idx: int) -> void:
 		body_visual.modulate = Color.WHITE
 
 func start_multi_punch_load() -> void:
+	if charge_sfx and charge_sfx.stream:
+		charge_sfx.play()
+		
 	is_multi_punch_loading = true
 	_multi_punch_load_timer = multi_punch_load_duration
 	_hide_telegraphs()
@@ -318,6 +323,10 @@ func _hide_telegraphs() -> void:
 		telegraph_right.visible = false
 		
 func _launch_punch_fist(side: String) -> void:
+	if punch_sfx and punch_sfx.stream:
+		punch_sfx.pitch_scale = randf_range(0.9, 1.15)
+		punch_sfx.play()
+		
 	if punch_fist == null:
 		return
 		

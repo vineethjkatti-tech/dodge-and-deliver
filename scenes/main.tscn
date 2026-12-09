@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://efdfj0rqaeg4" path="res://art/other/main.bg.png" id="2_1bvp3"]
 [ext_resource type="Texture2D" uid="uid://bv5coaon0aaax" path="res://art/other/K.O.-Photoroom.png" id="5_lquwl"]
 [ext_resource type="Script" uid="uid://clly7ftvoeuri" path="res://scripts/pause_menu.gd" id="6_272bh"]
+[ext_resource type="AudioStream" uid="uid://dnchriyhdkjmr" path="res://audio/BG/MainBGM.mp3" id="7_tipki"]
+[ext_resource type="AudioStream" uid="uid://cneacwm46t8xv" path="res://audio/SFX/KOBells.mp3" id="8_85g3d"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1bvp3"]
 bg_color = Color(0.34117648, 0, 0.015686275, 1)
@@ -218,6 +220,7 @@ offset_transform_position = Vector2(64.455, 41.975)
 texture = ExtResource("5_lquwl")
 
 [node name="GameOverMenu" type="Control" parent="HUD/UI" unique_id=2028834839]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -353,5 +356,14 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
 theme_override_styles/hover = SubResource("StyleBoxFlat_5vw27")
 text = "main menu?"
+
+[node name="FightBGM" type="AudioStreamPlayer" parent="." unique_id=988975512]
+stream = ExtResource("7_tipki")
+volume_db = -3.0
+autoplay = true
+bus = &"Music"
+
+[node name="KOSFX" type="AudioStreamPlayer" parent="." unique_id=1995164344]
+stream = ExtResource("8_85g3d")
 
 [editable path="Boss"]

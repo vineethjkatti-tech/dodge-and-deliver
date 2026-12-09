@@ -10,6 +10,7 @@ extends Node2D
 @onready var ko_art: TextureRect = $HUD/UI/KOArt
 @onready var retry_button: Button = $HUD/UI/GameOverMenu/VBoxContainer/RetryButton
 @onready var main_menu_button: Button = $HUD/UI/GameOverMenu/VBoxContainer/MainMenuButton
+@onready var kosfx: AudioStreamPlayer = $KOSFX
 
 @export var ko_pop_scale: Vector2 = Vector2(1.18, 1.18)
 @export var ko_pop_frames: int = 3 # those snappy arcade-like frames before punching on
@@ -102,6 +103,9 @@ func _process(delta: float) -> void:
 			_ko_active = false
 			
 func trigger_ko_art(source: String = "GORU") -> void:
+	if kosfx and kosfx.stream:
+		kosfx.play()
+		
 	print("KO! Source: ", source)
 	if not ko_art:
 		return
@@ -171,11 +175,6 @@ func _on_punch_landed(_side: String) -> void:
 func add_punch_shake(amount: float = -1.0) -> void:
 	var amt := punch_shake_amount if amount < 0.0 else amount
 	_shake_strength = maxf(_shake_strength, amt)
-	
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_M and boss and boss.has_method("start_multi_punch_load"):
-			boss.start_multi_punch_load()
 			
 func _on_boss_health_changed(current_hp: int, max_hp: int) -> void:
 	if boss_hp_bar:

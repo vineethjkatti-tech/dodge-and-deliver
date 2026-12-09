@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://qebmmdbchx7y" path="res://scripts/boss.gd" id="1_jncid"]
 [ext_resource type="Texture2D" uid="uid://18qln0pa55dc" path="res://art/knifey/kitchen_knife-removebg-preview.png" id="2_qnbj4"]
 [ext_resource type="Texture2D" uid="uid://58rcckl0c8t7" path="res://art/fist/punch-removebg-preview.png" id="3_r3bxh"]
+[ext_resource type="AudioStream" uid="uid://ehywygwydf8b" path="res://audio/SFX/PunchWhoosh.mp3" id="4_qnbj4"]
+[ext_resource type="AudioStream" uid="uid://cfbfsjg38r8xb" path="res://audio/SFX/ChargeSFX.mp3" id="5_r3bxh"]
 
 [node name="Boss" type="Node2D" unique_id=23870975]
 script = ExtResource("1_jncid")
@@ -36,3 +38,10 @@ polygon = PackedVector2Array(1026, 209, 404, 352, 1022, 455, 961, 339)
 [node name="PunchFist" type="Sprite2D" parent="." unique_id=2038702172]
 visible = false
 texture = ExtResource("3_r3bxh")
+
+[node name="PunchSFX" type="AudioStreamPlayer" parent="." unique_id=148962308]
+stream = ExtResource("4_qnbj4")
+
+[node name="ChargeSFX" type="AudioStreamPlayer" parent="." unique_id=589164299]
+stream = ExtResource("5_r3bxh")
+volume_db = 4.0
