@@ -3,8 +3,11 @@
 [ext_resource type="Texture2D" uid="uid://w7vn0rkrpliw" path="res://art/other/title_bg.png" id="1_7vrkn"]
 [ext_resource type="Script" uid="uid://4d6lep00g1pd" path="res://scripts/main_menu.gd" id="1_jix8l"]
 [ext_resource type="Texture2D" uid="uid://dtiy4nsdbiwj1" path="res://art/other/logo_art-Photoroom.png" id="2_fu7sn"]
-[ext_resource type="PackedScene" uid="uid://dp0e5jc7tnmsc" path="res://scenes/menu_button.tscn" id="3_fu7sn"]
 [ext_resource type="AudioStream" uid="uid://bgs37eduonndh" path="res://audio/BG/LobbyBGM.mp3" id="5_8ln24"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6vh84"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wu84c"]
 
 [node name="Control" type="Control" unique_id=1227694775]
 layout_mode = 3
@@ -38,54 +41,111 @@ offset_transform_scale = Vector2(0.6, 0.6)
 texture = ExtResource("2_fu7sn")
 stretch_mode = 6
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=792641227]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1501258863]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -553.0
+offset_top = 87.0
+offset_bottom = 87.0
 grow_horizontal = 2
-grow_vertical = 0
-theme_override_constants/separation = -217
+grow_vertical = 2
 
-[node name="PlayButton" parent="VBoxContainer" unique_id=315604630 instance=ExtResource("3_fu7sn")]
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1351691917]
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxEmpty_6vh84")
 
-[node name="Label" parent="VBoxContainer/PlayButton" index="0" unique_id=691726502]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -95.0
-offset_top = -66.5
-offset_right = 83.0
-offset_bottom = 128.5
-text = "play
-"
-
-[node name="QuitButton" parent="VBoxContainer" unique_id=2115781528 instance=ExtResource("3_fu7sn")]
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=1407302020]
 layout_mode = 2
 
-[node name="Label" parent="VBoxContainer/QuitButton" index="0" unique_id=691726502]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -82.0
-offset_top = -63.5
-offset_right = 82.0
-offset_bottom = 131.5
-text = "quit
-"
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=2002840319]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="PlayButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=155548812]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.1780599, 0.7976345, 0, 1)
+theme_override_font_sizes/font_size = 103
+text = "> play!"
+flat = true
+
+[node name="QuitButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1302442334]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.1780599, 0.7976345, 0, 1)
+theme_override_font_sizes/font_size = 103
+text = "> quit :("
+flat = true
+
+[node name="HowToPlayButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1875347692]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.1780599, 0.7976345, 0, 1)
+theme_override_font_sizes/font_size = 103
+text = "> but how do you play?"
+flat = true
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=266496842]
 stream = ExtResource("5_8ln24")
 autoplay = true
 
-[editable path="VBoxContainer/PlayButton"]
-[editable path="VBoxContainer/QuitButton"]
+[node name="HowToPlayPanel" type="Control" parent="." unique_id=141430953]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="HowToPlayPanel" unique_id=1535353108]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.8745098)
+
+[node name="CenterContainer" type="CenterContainer" parent="HowToPlayPanel" unique_id=253061860]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="HowToPlayPanel/CenterContainer" unique_id=1120111773]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_wu84c")
+
+[node name="MarginContainer" type="MarginContainer" parent="HowToPlayPanel/CenterContainer/PanelContainer" unique_id=1853890168]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HowToPlayPanel/CenterContainer/PanelContainer/MarginContainer" unique_id=970315622]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="HowToPlayPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1433836323]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7490196, 0, 1)
+theme_override_font_sizes/font_size = 113
+text = "how to play??"
+
+[node name="BodyLabel" type="Label" parent="HowToPlayPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=153647421]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6567376, 0.6437999, 0.8313972, 1)
+theme_override_font_sizes/font_size = 50
+text = "There are only three contorls in this game:
+
+A/Left-Arrow Key for dodging left.
+
+D/Right-Arrow Key for dodging right.\\
+
+Rapid A and D (or arrow keys) for multi punch."
+
+[node name="CloseButton" type="Button" parent="HowToPlayPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1416082480]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8378004, 0.49597928, 0, 1)
+theme_override_font_sizes/font_size = 103
+text = "> close"
+flat = true
+alignment = 0

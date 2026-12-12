@@ -91,6 +91,27 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hewpr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_choun"]
+bg_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tipki"]
+bg_color = Color(1, 0.7490196, 0, 1)
+border_color = Color(0.34117648, 0, 0.015686275, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_85g3d"]
+bg_color = Color(1, 0.7490196, 0, 1)
+border_color = Color(0.34117648, 0, 0.015686275, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="Node2D" type="Node2D" unique_id=1546564847]
 script = ExtResource("1_h2yge")
 
@@ -288,7 +309,6 @@ text = "main menu?"
 
 [node name="PauseMenu" type="Control" parent="HUD/UI" unique_id=759411077]
 process_mode = 3
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -304,7 +324,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.341, 0, 0, 0.173)
+color = Color(0.09411765, 0, 0, 0.9254902)
 
 [node name="TitleLabel" type="Label" parent="HUD/UI/PauseMenu" unique_id=1107000307]
 layout_mode = 0
@@ -320,9 +340,9 @@ text = "paused!"
 [node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI/PauseMenu" unique_id=663344583]
 layout_mode = 0
 offset_left = 478.88
-offset_top = 385.63
+offset_top = 290.0
 offset_right = 778.88
-offset_bottom = 541.63025
+offset_bottom = 446.00024
 theme_override_constants/separation = 16
 
 [node name="ResumeButton" type="Button" parent="HUD/UI/PauseMenu/VBoxContainer" unique_id=1202274567]
@@ -356,6 +376,114 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
 theme_override_styles/hover = SubResource("StyleBoxFlat_5vw27")
 text = "main menu?"
+
+[node name="SettingButton" type="Button" parent="HUD/UI/PauseMenu/VBoxContainer" unique_id=272917156]
+custom_minimum_size = Vector2(300, 70)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_7mycd")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5vw27")
+text = "settings"
+
+[node name="SettingPanel" type="Control" parent="HUD/UI/PauseMenu" unique_id=1573794875]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="HUD/UI/PauseMenu/SettingPanel" unique_id=247884304]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.85490197)
+
+[node name="CenterContainer" type="CenterContainer" parent="HUD/UI/PauseMenu/SettingPanel" unique_id=1067541266]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer" unique_id=1409312742]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_hewpr")
+
+[node name="MarginContainer" type="MarginContainer" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer" unique_id=1133289314]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer" unique_id=2051577279]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1148465074]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7490196, 0, 1)
+theme_override_font_sizes/font_size = 180
+text = "settings"
+
+[node name="MusicRow" type="HBoxContainer" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=942105825]
+layout_mode = 2
+
+[node name="Music" type="Label" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MusicRow" unique_id=404836631]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.654902, 0.6431373, 0.83137256, 1)
+theme_override_font_sizes/font_size = 99
+text = "music"
+
+[node name="MusicSlider" type="HSlider" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MusicRow" unique_id=594656894]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_choun")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_tipki")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_85g3d")
+max_value = 1.0
+step = 0.01
+
+[node name="SFXRow" type="HBoxContainer" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1409847361]
+layout_mode = 2
+
+[node name="SFX" type="Label" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SFXRow" unique_id=1872708299]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.654902, 0.6431373, 0.83137256, 1)
+theme_override_font_sizes/font_size = 99
+text = "sfx"
+
+[node name="SFXSlider" type="HSlider" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SFXRow" unique_id=402337271]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_choun")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_tipki")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_85g3d")
+max_value = 1.0
+step = 0.01
+
+[node name="ShakeRow" type="HBoxContainer" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1499402467]
+layout_mode = 2
+
+[node name="Shake" type="Label" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ShakeRow" unique_id=89970519]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.654902, 0.6431373, 0.83137256, 1)
+theme_override_font_sizes/font_size = 99
+text = "shake"
+
+[node name="HSlider" type="HSlider" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ShakeRow" unique_id=1785622564]
+layout_mode = 2
+
+[node name="CloseButton" type="Button" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=926532934]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8392157, 0.49411765, 0, 1)
+theme_override_font_sizes/font_size = 135
+text = "> close"
+flat = true
+alignment = 0
 
 [node name="FightBGM" type="AudioStreamPlayer" parent="." unique_id=988975512]
 stream = ExtResource("7_tipki")
