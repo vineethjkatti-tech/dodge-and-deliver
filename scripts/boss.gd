@@ -4,6 +4,7 @@ const KNIFE_LOAD_TEX := preload("res://art/knifey/kitchen_knife_load-removebg-pr
 const KNIFE_HIT_BOD_TEX := preload("res://art/knifey/kitchen_knife_load-removebg-preview.png")
 const BOSS_DODGED_TEX := preload("res://art/fist/punch_right_dodge-removebg-preview.png")
 const BOSS_DODGE_LEFT_TEX := preload("res://art/fist/punch_dodge_left-removebg-preview.png")
+const BOSS_DEAD_TEX := preload("res://art/knifey/knifey_death.png")
 const PUNCH_NORMAL_TEX := preload("res://art/fist/punch-removebg-preview.png")
 const KINFE_LOAD_FRAMES: Array[Texture2D] = [
 	preload("res://hit_bod_anim/kitchen knife_hit_bod_1_0000-Photoroom.png"),
@@ -66,6 +67,8 @@ signal boss_died()
 
 @export var max_hp: int = 4
 @export var multi_punches_till_full_progression: int = 4
+@export var dead_sprite_scale: float = 1.0
+@export var dead_sprite_offset: Vector2 = Vector2.ZERO
 
 # scene nodes
 @onready var punch_fist: Sprite2D = $PunchFist
@@ -418,8 +421,10 @@ func set_player_dead(_dead: bool) -> void:
 func take_damage(larp_amount: int = 1) -> void:
 	if _is_dead:
 		return
+		
 	hp = max(hp - larp_amount, 0)
 	boss_health_changed.emit(hp, max_hp)
+	
 	if hp <= 0:
 		_is_dead = true
 		is_multi_punch_loading = false
@@ -429,12 +434,22 @@ func take_damage(larp_amount: int = 1) -> void:
 		_timer = 99999999999.0
 		_hide_telegraphs()
 		_reset_punch_fist()
+				
+		if body_visual is Sprite2D:
+			(body_visual as Sprite2D).texture = BOSS_DEAD_TEX
+			body_visual.position = _body_base_pos + dead_sprite_offset
+			body_visual.scale = _body_base_scale * dead_sprite_scale
+			body_visual.modulate = Color.WHITE
+		
 		boss_died.emit()
 		
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed and not event.is_echo():
 		if event.keycode == KEY_M:
 			start_multi_punch_load()
+	if event is InputEventKey and event.is_pressed and not event.is_echo():
+		if event.keycode == KEY_K:
+			take_damage(max_hp)
 	
 		
 	

@@ -8,7 +8,7 @@ extends Node2D
 @onready var boss_hp_bar: ProgressBar = $HUD/UI/BossHPBar
 @onready var game_over_menu: Control = $HUD/UI/GameOverMenu
 @onready var ko_art: TextureRect = $HUD/UI/KOArt
-@onready var retry_button: Button = $HUD/UI/GameOverMenu/VBoxContainer/RetryButton
+@onready var retry_button: Button = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/RetryButton
 @onready var main_menu_button: Button = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MainMenuButton
 @onready var kosfx: AudioStreamPlayer = $KOSFX
 @onready var end_title: Label = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TitleLabel
@@ -16,6 +16,7 @@ extends Node2D
 @onready var end_stats: Label = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StatsLabel
 @onready var end_dimmer: ColorRect = $HUD/UI/GameOverMenu/Dimmer
 @onready var retry_button_ref: Button = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/RetryButton
+@onready var perfect_label: Label = $HUD/PerfectLabel
 
 @export var ko_pop_scale: Vector2 = Vector2(1.18, 1.18)
 @export var ko_pop_frames: int = 3 # those snappy arcade-like frames before punching on
@@ -25,20 +26,26 @@ extends Node2D
 @export var rain_shake_amount: float = 5.5
 @export var punch_shake_decay: float = 38.0
 
+@export var perfect_window_ms: int = 120
+@export var perfect_slowmo_scale: float = 0.35
+@export var perfect_slowmo_duration: float = 0.45
 @export var _dodges_landed: int = 0
-var _run_start_msec: int = 0
+@export var main_menu_scene: String = "res://scenes/main_menu.tscn"
+@export var game_over_delay: float = 1.0 # a second buffer for ko art showcase
 
+var _run_start_msec: int = 0
 var _ko_active: bool = false
 var _ko_frame_count: int = 0
 var _ko_base_pos =  Vector2.ZERO
 var _ko_base_scale =  Vector2.ONE
 var _shake_strength: float = 0.0
 var _base_pos: Vector2 = Vector2.ZERO
-@export var main_menu_scene: String = "res://scenes/main_menu.tscn"
-@export var game_over_delay: float = 1.0 # a second buffer for ko art showcase
+var slowmo_active: bool = false
+var _perfect_tween: Tween
 
 
 func _ready() -> void:
+	perfect_label.resized.connect(func() -> void: perfect_label.pivot_offset = perfect_label.size * 0.5)
 	_run_start_msec = Time.get_ticks_msec()
 	if game_over_menu:
 		game_over_menu.visible = false # menu isn't visible immediately after death only after delay
@@ -139,6 +146,9 @@ func _on_attack_landed(side: String) -> void:
 		print("CLEAN DODGE!")
 		if boss.has_method("on_player_dodged"):
 			boss.on_player_dodged(side)
+			var delay_ms : int = Time.get_ticks_msec() - player.last_dodge_msec
+			if delay_ms <= perfect_window_ms and not boss.is_raining_punches:
+				_trigger_perfect_dodge()
 	else:
 		print("HIT!")
 		if player.has_method("play_hurt_reaction"):
@@ -220,15 +230,38 @@ func _show_end_screen(won: bool) -> void:
 		end_title.add_theme_color_override("font_color", Color("#ffbf00"))
 		end_subtitle.text = "knifey died cause he couldn't spread the butter to the edges :/"
 		end_dimmer.color = Color(0.1, 0.35, 0.05, 0.55)
-		retry_button_ref.text = "dodge again??"
+		retry_button.text = "dodge again??"
 		end_stats.text = "survived: %s\ndodges: %d\nHP left: %d/%d" % [time_str, _dodges_landed, player.hp, player.max_hp]
 	else:
 		end_title.text = "game over!!"
 		end_title.add_theme_color_override("font_color", Color("#ffbf00"))
 		end_subtitle.text = "knifey got you!! goru is toast ://"
 		end_dimmer.color = Color(0.34, 0, 0, 0.55)
-		retry_button_ref.text = "retry?"
+		retry_button.text = "retry?"
 		end_stats.text = "survived: %s\ndodges: %d\nknifey HP left: %d" % [time_str, _dodges_landed, boss.hp]
 	game_over_menu.visible = true
+	
+func _trigger_perfect_dodge() -> void:
+	perfect_label.visible = true
+	perfect_label.modulate.a = 1.0
+	perfect_label.scale  = Vector2(1.6, 1.6)
+	perfect_label.rotation_degrees = randf_range(-4.0, 4.0)
+	if _perfect_tween and _perfect_tween.is_valid():
+		_perfect_tween.kill()
+	_perfect_tween = create_tween()
+	_perfect_tween.set_ignore_time_scale(true)
+	_perfect_tween.set_parallel(true)
+	_perfect_tween.tween_property(perfect_label, "scale", Vector2.ONE, 0.18)\
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_perfect_tween.tween_property(perfect_label, "modulate:a", 0.0, 0.3).set_delay(0.15)
+	_perfect_tween.finished.connect(func() -> void: perfect_label.visible = false)
+			
+	if slowmo_active:
+		return
+	slowmo_active = true
+	Engine.time_scale = perfect_slowmo_scale
+	await get_tree().create_timer(perfect_slowmo_duration, true, false, true).timeout
+	Engine.time_scale = 1.0 
+	slowmo_active = false
 		
 	

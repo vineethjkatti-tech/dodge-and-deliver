@@ -2,8 +2,35 @@
 
 [ext_resource type="Script" uid="uid://dbn3onkql0swo" path="res://scripts/player.gd" id="1_g2els"]
 [ext_resource type="Texture2D" uid="uid://brte2t2rm8v57" path="res://art/goru/goru-Photoroom (1).png" id="2_qhqgy"]
+[ext_resource type="Texture2D" uid="uid://cnxnkiuhd8ibc" path="res://art/other/crumbs.png" id="2_qlg0r"]
 [ext_resource type="AudioStream" uid="uid://c4ktp75tee6d2" path="res://audio/SFX/DashWhoosh.mp3" id="3_dqkch"]
 [ext_resource type="AudioStream" uid="uid://cgk3qycfxia48" path="res://audio/SFX/PunchHit.mp3" id="4_qlg0r"]
+
+[sub_resource type="Curve" id="Curve_dqkch"]
+_data = [Vector2(0.0135658905, 0.97916675), 0.0, 0.0, 0, 0, Vector2(0.998062, 0.023809552), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_dqkch"]
+curve = SubResource("Curve_dqkch")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fjrip"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 100.0
+angle_min = 1.0728835e-05
+angle_max = 360.00003
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 90.0
+initial_velocity_max = 320.0
+angular_velocity_min = -180.00002
+angular_velocity_max = 179.99998
+gravity = Vector3(0, 1000, 0)
+damping_min = 50.000004
+damping_max = 100.00001
+scale_min = 0.7
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_dqkch")
 
 [node name="Player" type="Node2D" unique_id=1604513170]
 script = ExtResource("1_g2els")
@@ -12,6 +39,17 @@ right_edge_x = 1200.0
 ghost_lifetime = 0.24
 ghost_color = Color(1, 0.7490196, 0, 0.78039217)
 ghost_y_offset = 50.0
+
+[node name="HitBurst" type="GPUParticles2D" parent="." unique_id=1034309699]
+position = Vector2(4, 109.155)
+emitting = false
+amount = 40
+texture = ExtResource("2_qlg0r")
+lifetime = 2.0
+one_shot = true
+explosiveness = 1.0
+randomness = 1.0
+process_material = SubResource("ParticleProcessMaterial_fjrip")
 
 [node name="Polygon2D" type="Polygon2D" parent="." unique_id=1345895614]
 modulate = Color(1, 1, 1, 0.2901961)

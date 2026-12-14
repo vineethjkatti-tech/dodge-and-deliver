@@ -127,6 +127,8 @@ centered = false
 [node name="Boss" parent="." unique_id=23870975 instance=ExtResource("1_ig7tw")]
 position = Vector2(615, 224.99997)
 min_telegraph_lead_time = 0.2
+dead_sprite_scale = 0.5
+dead_sprite_offset = Vector2(46.29, 51.325)
 
 [node name="Polygon2D" parent="Boss" index="0" unique_id=378271869]
 position = Vector2(158.175, 83.675)
@@ -509,6 +511,26 @@ alignment = 0
 
 [node name="Fullscreen" type="CheckButton" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=207389016]
 layout_mode = 2
+
+[node name="PerfectLabel" type="Label" parent="HUD" unique_id=906148255]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -8.0
+offset_right = 20.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.9037079, 0.67563504, 1.92523e-06, 1)
+theme_override_colors/font_outline_color = Color(0.37350765, 0.2715674, 0, 1)
+theme_override_constants/outline_size = 16
+theme_override_font_sizes/font_size = 80
+text = "perfect dodge !!"
+horizontal_alignment = 1
 
 [node name="FightBGM" type="AudioStreamPlayer" parent="." unique_id=988975512]
 stream = ExtResource("7_tipki")

@@ -36,6 +36,7 @@ const GORU_DEAD_TEX := preload("res://art/goru/goru_defeated-Photoroom (1).png")
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var dash_sfx: AudioStreamPlayer = $DashSFX
 @onready var hurt_sfx: AudioStreamPlayer = $HurtSFX
+@onready var hit_burst: GPUParticles2D = $HitBurst
 
 var current_lane: String = "CENTER" # "LEFT", "CENTER", or "RIGHT"
 var active_tween: Tween
@@ -44,6 +45,7 @@ var _stagger_timer: float = 0.0
 var hp: int = 12
 var is_dead: bool = false
 var _fast_dodge_timer: float = 0.0
+var last_dodge_msec: int = 0
 
 func _ready() -> void:
 	hp = max_hp
@@ -132,6 +134,7 @@ func dodge(direction: String) -> void:
 		return
 
 	_fast_dodge_timer = fast_dodge_window
+	last_dodge_msec = Time.get_ticks_msec()
 
 	var start_x: float = global_position.x
 	current_lane = direction
@@ -165,6 +168,8 @@ func take_damage(amount: int = 1) -> void:
 	
 	hp = max(hp - amount, 0)
 	health_changed.emit(hp, max_hp)
+	
+	hit_burst.restart()
 	
 	if active_tween and active_tween.is_valid():
 		active_tween.kill()
