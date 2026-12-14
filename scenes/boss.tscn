@@ -41,7 +41,9 @@ texture = ExtResource("3_r3bxh")
 
 [node name="PunchSFX" type="AudioStreamPlayer" parent="." unique_id=148962308]
 stream = ExtResource("4_qnbj4")
+bus = &"SFX"
 
 [node name="ChargeSFX" type="AudioStreamPlayer" parent="." unique_id=589164299]
 stream = ExtResource("5_r3bxh")
 volume_db = 4.0
+bus = &"SFX"

@@ -27,6 +27,8 @@ texture = ExtResource("2_qhqgy")
 [node name="DashSFX" type="AudioStreamPlayer" parent="." unique_id=1294703170]
 stream = ExtResource("3_dqkch")
 volume_db = -15.0
+bus = &"SFX"
 
 [node name="HurtSFX" type="AudioStreamPlayer" parent="." unique_id=685541902]
 stream = ExtResource("4_qlg0r")
+bus = &"SFX"

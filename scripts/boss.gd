@@ -431,6 +431,10 @@ func take_damage(larp_amount: int = 1) -> void:
 		_reset_punch_fist()
 		boss_died.emit()
 		
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.is_pressed and not event.is_echo():
+		if event.keycode == KEY_M:
+			start_multi_punch_load()
 	
 		
 	

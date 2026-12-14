@@ -55,6 +55,8 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6vh84"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7mycd"]
 bg_color = Color(1, 0.7490196, 0, 1)
 border_width_left = 4
@@ -94,7 +96,9 @@ corner_radius_bottom_left = 14
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hewpr"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_choun"]
-bg_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 0.7490196, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tipki"]
 bg_color = Color(1, 0.7490196, 0, 1)
@@ -259,35 +263,45 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.34117648, 0, 0, 0.18431373)
 
-[node name="TitleLabel" type="Label" parent="HUD/UI/GameOverMenu" unique_id=1273841411]
-layout_mode = 0
-offset_left = 368.0
-offset_top = 109.0
-offset_right = 914.0
-offset_bottom = 217.0
+[node name="CenterContainer" type="CenterContainer" parent="HUD/UI/GameOverMenu" unique_id=877886512]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="HUD/UI/GameOverMenu/CenterContainer" unique_id=730286210]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_6vh84")
+
+[node name="MarginContainer" type="MarginContainer" parent="HUD/UI/GameOverMenu/CenterContainer/PanelContainer" unique_id=2066123005]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer" unique_id=1657947793]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1273841411]
+layout_mode = 2
 offset_transform_enabled = true
 theme_override_font_sizes/font_size = 111
 text = "game over!!"
+horizontal_alignment = 1
 
-[node name="SubTitleLabel" type="Label" parent="HUD/UI/GameOverMenu" unique_id=1963491909]
-layout_mode = 0
-offset_left = 119.4
-offset_top = 288.115
-offset_right = 1206.4
-offset_bottom = 331.115
+[node name="SubTitleLabel" type="Label" parent="HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1963491909]
+layout_mode = 2
 offset_transform_enabled = true
 theme_override_font_sizes/font_size = 43
 text = "knifey died cause he couldn't spread the butter to the edges!!"
+horizontal_alignment = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI/GameOverMenu" unique_id=1657947793]
-layout_mode = 0
-offset_left = 478.88
-offset_top = 385.63
-offset_right = 778.88
-offset_bottom = 541.63025
-theme_override_constants/separation = 16
+[node name="StatsLabel" type="Label" parent="HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1024545093]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
 
-[node name="RetryButton" type="Button" parent="HUD/UI/GameOverMenu/VBoxContainer" unique_id=648339410]
+[node name="RetryButton" type="Button" parent="HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=648339410]
 custom_minimum_size = Vector2(300, 70)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
@@ -297,7 +311,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_272bh")
 theme_override_styles/hover = SubResource("StyleBoxFlat_5vw27")
 text = "retry?"
 
-[node name="MainMenuButton" type="Button" parent="HUD/UI/GameOverMenu/VBoxContainer" unique_id=887235176]
+[node name="MainMenuButton" type="Button" parent="HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=887235176]
 custom_minimum_size = Vector2(300, 70)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9882353, 0.9372549, 0.9372549, 1)
@@ -309,6 +323,7 @@ text = "main menu?"
 
 [node name="PauseMenu" type="Control" parent="HUD/UI" unique_id=759411077]
 process_mode = 3
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -422,6 +437,7 @@ layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer" unique_id=2051577279]
 layout_mode = 2
+theme_override_constants/separation = 10
 
 [node name="TitleLabel" type="Label" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1148465074]
 layout_mode = 2
@@ -465,17 +481,23 @@ theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_85g3d")
 max_value = 1.0
 step = 0.01
 
-[node name="ShakeRow" type="HBoxContainer" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1499402467]
+[node name="ShakeRow" type="HBoxContainer" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=73495072]
 layout_mode = 2
 
-[node name="Shake" type="Label" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ShakeRow" unique_id=89970519]
+[node name="Shake" type="Label" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ShakeRow" unique_id=1675584656]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.654902, 0.6431373, 0.83137256, 1)
 theme_override_font_sizes/font_size = 99
-text = "shake"
+text = "sfx"
 
-[node name="HSlider" type="HSlider" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ShakeRow" unique_id=1785622564]
+[node name="ShakeSlider2" type="HSlider" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ShakeRow" unique_id=1234893962]
+custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_choun")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_tipki")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_85g3d")
+max_value = 1.0
+step = 0.01
 
 [node name="CloseButton" type="Button" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=926532934]
 layout_mode = 2
@@ -485,6 +507,9 @@ text = "> close"
 flat = true
 alignment = 0
 
+[node name="Fullscreen" type="CheckButton" parent="HUD/UI/PauseMenu/SettingPanel/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=207389016]
+layout_mode = 2
+
 [node name="FightBGM" type="AudioStreamPlayer" parent="." unique_id=988975512]
 stream = ExtResource("7_tipki")
 volume_db = -3.0
@@ -493,5 +518,6 @@ bus = &"Music"
 
 [node name="KOSFX" type="AudioStreamPlayer" parent="." unique_id=1995164344]
 stream = ExtResource("8_85g3d")
+bus = &"SFX"
 
 [editable path="Boss"]

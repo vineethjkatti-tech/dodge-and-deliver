@@ -9,15 +9,24 @@ extends Node2D
 @onready var game_over_menu: Control = $HUD/UI/GameOverMenu
 @onready var ko_art: TextureRect = $HUD/UI/KOArt
 @onready var retry_button: Button = $HUD/UI/GameOverMenu/VBoxContainer/RetryButton
-@onready var main_menu_button: Button = $HUD/UI/GameOverMenu/VBoxContainer/MainMenuButton
+@onready var main_menu_button: Button = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MainMenuButton
 @onready var kosfx: AudioStreamPlayer = $KOSFX
+@onready var end_title: Label = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TitleLabel
+@onready var end_subtitle: Label = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SubTitleLabel
+@onready var end_stats: Label = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StatsLabel
+@onready var end_dimmer: ColorRect = $HUD/UI/GameOverMenu/Dimmer
+@onready var retry_button_ref: Button = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/RetryButton
 
 @export var ko_pop_scale: Vector2 = Vector2(1.18, 1.18)
 @export var ko_pop_frames: int = 3 # those snappy arcade-like frames before punching on
 
 @export var punch_shake_amount: float = 9.0
+@export var shake_multiplier: float = 1.0 # 0 = no shake, 1 = full
 @export var rain_shake_amount: float = 5.5
 @export var punch_shake_decay: float = 38.0
+
+@export var _dodges_landed: int = 0
+var _run_start_msec: int = 0
 
 var _ko_active: bool = false
 var _ko_frame_count: int = 0
@@ -25,11 +34,12 @@ var _ko_base_pos =  Vector2.ZERO
 var _ko_base_scale =  Vector2.ONE
 var _shake_strength: float = 0.0
 var _base_pos: Vector2 = Vector2.ZERO
-@export var main_menu_scene: String = "res://main_menu.tscn"
+@export var main_menu_scene: String = "res://scenes/main_menu.tscn"
 @export var game_over_delay: float = 1.0 # a second buffer for ko art showcase
 
 
 func _ready() -> void:
+	_run_start_msec = Time.get_ticks_msec()
 	if game_over_menu:
 		game_over_menu.visible = false # menu isn't visible immediately after death only after delay
 	if retry_button:
@@ -119,6 +129,7 @@ func trigger_ko_art(source: String = "GORU") -> void:
 func _on_attack_landed(side: String) -> void:
 	if player.is_dead:
 		return
+		_dodges_landed += 1
 
 	var larp_dodge := player.has_method("is_dodging_fast") and bool(player.is_dodging_fast())
 	var safe_lane := "RIGHT" if side == "LEFT" else "LEFT"
@@ -139,6 +150,8 @@ func _on_player_health_changed(current_hp: int, max_hp: int) -> void:
 		player_hp_bar.value = current_hp
 		
 func _on_player_died() -> void:
+	await get_tree().create_timer(game_over_delay).timeout
+	_show_end_screen(false)
 	print("GORU DEFEATED")
 	if boss and boss.has_method("set_player_dead"):
 		boss.set_player_dead(true)
@@ -169,7 +182,7 @@ func _on_multi_punch_load_finished() -> void:
 		load_charge_bar.visible = false		
 		
 func _on_punch_landed(_side: String) -> void:
-	var amt := rain_shake_amount if boss.get("is_raining_punches") else punch_shake_amount
+	var amt := (rain_shake_amount if boss.get("is_raining_punches") else punch_shake_amount) * shake_multiplier
 	add_punch_shake(amt)	
 	
 func add_punch_shake(amount: float = -1.0) -> void:
@@ -182,14 +195,14 @@ func _on_boss_health_changed(current_hp: int, max_hp: int) -> void:
 		boss_hp_bar.value = current_hp
 		
 func _on_boss_died() -> void:
+	await get_tree().create_timer(game_over_delay).timeout
+	_show_end_screen(true)
 	print("KNIFEY DIED!!")
 	if player:
 		player.is_dead = true
 	trigger_ko_art("KNIFEY")	
 	await get_tree().create_timer(game_over_delay).timeout
-	if game_over_menu:
-		$HUD/UI/GameOverMenu/TitleLabel.text = "you win!!"
-		game_over_menu.visible = true
+
 	
 func _on_retry_pressed() -> void:
 	get_tree().paused = false
@@ -198,6 +211,24 @@ func _on_retry_pressed() -> void:
 func _on_main_menu_pressed() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(main_menu_scene)
-		
+	
+func _show_end_screen(won: bool) -> void:
+	var t := (Time.get_ticks_msec() - _run_start_msec) / 1000.0
+	var time_str : String = "%d:%02d" % [int(t) / 60, int(t) % 60]		
+	if won:
+		end_title.text = "you win!!"
+		end_title.add_theme_color_override("font_color", Color("#ffbf00"))
+		end_subtitle.text = "knifey died cause he couldn't spread the butter to the edges :/"
+		end_dimmer.color = Color(0.1, 0.35, 0.05, 0.55)
+		retry_button_ref.text = "dodge again??"
+		end_stats.text = "survived: %s\ndodges: %d\nHP left: %d/%d" % [time_str, _dodges_landed, player.hp, player.max_hp]
+	else:
+		end_title.text = "game over!!"
+		end_title.add_theme_color_override("font_color", Color("#ffbf00"))
+		end_subtitle.text = "knifey got you!! goru is toast ://"
+		end_dimmer.color = Color(0.34, 0, 0, 0.55)
+		retry_button_ref.text = "retry?"
+		end_stats.text = "survived: %s\ndodges: %d\nknifey HP left: %d" % [time_str, _dodges_landed, boss.hp]
+	game_over_menu.visible = true
 		
 	
