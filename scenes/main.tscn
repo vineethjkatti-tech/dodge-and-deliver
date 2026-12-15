@@ -124,6 +124,62 @@ modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
 texture = ExtResource("2_1bvp3")
 centered = false
 
+[node name="TileBG_1" type="Sprite2D" parent="." unique_id=8715345]
+modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
+self_modulate = Color(1, 1, 1, 0.6784314)
+position = Vector2(3, 715)
+texture = ExtResource("2_1bvp3")
+centered = false
+
+[node name="TileBG_2" type="Sprite2D" parent="." unique_id=667775037]
+modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
+self_modulate = Color(1, 1, 1, 0.6784314)
+position = Vector2(-1397, 723)
+texture = ExtResource("2_1bvp3")
+centered = false
+
+[node name="TileBG_3" type="Sprite2D" parent="." unique_id=382091927]
+modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
+self_modulate = Color(1, 1, 1, 0.6784314)
+position = Vector2(-1397, 0)
+texture = ExtResource("2_1bvp3")
+centered = false
+
+[node name="TileBG_4" type="Sprite2D" parent="." unique_id=909793476]
+modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
+self_modulate = Color(1, 1, 1, 0.6784314)
+position = Vector2(-24, -722)
+texture = ExtResource("2_1bvp3")
+centered = false
+
+[node name="TileBG_5" type="Sprite2D" parent="." unique_id=168182539]
+modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
+self_modulate = Color(1, 1, 1, 0.6784314)
+position = Vector2(-1397, -722)
+texture = ExtResource("2_1bvp3")
+centered = false
+
+[node name="TileBG_6" type="Sprite2D" parent="." unique_id=972394390]
+modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
+self_modulate = Color(1, 1, 1, 0.6784314)
+position = Vector2(1400, -722)
+texture = ExtResource("2_1bvp3")
+centered = false
+
+[node name="TileBG_7" type="Sprite2D" parent="." unique_id=1133485371]
+modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
+self_modulate = Color(1, 1, 1, 0.6784314)
+position = Vector2(1400, 1)
+texture = ExtResource("2_1bvp3")
+centered = false
+
+[node name="TileBG_8" type="Sprite2D" parent="." unique_id=1570166883]
+modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
+self_modulate = Color(1, 1, 1, 0.6784314)
+position = Vector2(1400, 715)
+texture = ExtResource("2_1bvp3")
+centered = false
+
 [node name="Boss" parent="." unique_id=23870975 instance=ExtResource("1_ig7tw")]
 position = Vector2(615, 224.99997)
 min_telegraph_lead_time = 0.2
@@ -541,5 +597,8 @@ bus = &"Music"
 [node name="KOSFX" type="AudioStreamPlayer" parent="." unique_id=1995164344]
 stream = ExtResource("8_85g3d")
 bus = &"SFX"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1344948233]
+anchor_mode = 0
 
 [editable path="Boss"]

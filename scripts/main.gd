@@ -17,6 +17,7 @@ extends Node2D
 @onready var end_dimmer: ColorRect = $HUD/UI/GameOverMenu/Dimmer
 @onready var retry_button_ref: Button = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/RetryButton
 @onready var perfect_label: Label = $HUD/PerfectLabel
+@onready var camera: Camera2D = get_node_or_null("Camera2D")
 
 @export var ko_pop_scale: Vector2 = Vector2(1.18, 1.18)
 @export var ko_pop_frames: int = 3 # those snappy arcade-like frames before punching on
@@ -33,6 +34,17 @@ extends Node2D
 @export var main_menu_scene: String = "res://scenes/main_menu.tscn"
 @export var game_over_delay: float = 1.0 # a second buffer for ko art showcase
 
+@export var near_miss_zoom: Vector2 = Vector2(1.08, 1.08)
+@export var zoom_in_time: float = 0.08
+@export var zoom_out_time: float = 0.16
+
+@export var charge_max_zoom: Vector2 =  Vector2(1.32, 1.32)
+@export var punch_zoom_out: Vector2 = Vector2(0.40, 0.40)
+@export var punch_zoom_out_time: float = 2.0
+@export var zoom_return_time: float = 0.45
+@export var snap_to_base_time: float = 0.10      
+@export var zoom_out_slow_power: float = 2.0
+
 var _run_start_msec: int = 0
 var _ko_active: bool = false
 var _ko_frame_count: int = 0
@@ -42,9 +54,21 @@ var _shake_strength: float = 0.0
 var _base_pos: Vector2 = Vector2.ZERO
 var slowmo_active: bool = false
 var _perfect_tween: Tween
-
+var _base_zoom: Vector2 = Vector2.ONE
+var _zoom_tween: Tween
+var _charge_tween: Tween
 
 func _ready() -> void:
+	if camera:
+		_base_zoom = camera.zoom
+		camera.anchor_mode = Camera2D.ANCHOR_MODE_DRAG_CENTER
+		camera.position = Vector2(640.0, 360.0)
+		
+	if boss.has_signal("punch_rain_progress"):
+		boss.punch_rain_progress.connect(_on_punch_rain_progress)
+	if boss.has_signal("punch_rain_ended"):
+		boss.punch_rain_ended.connect(_on_punch_rain_ended)
+	
 	perfect_label.resized.connect(func() -> void: perfect_label.pivot_offset = perfect_label.size * 0.5)
 	_run_start_msec = Time.get_ticks_msec()
 	if game_over_menu:
@@ -94,12 +118,19 @@ func _process(delta: float) -> void:
 		load_charge_bar.visible = false
 	if _shake_strength > 0.0:
 		_shake_strength = maxf(_shake_strength - punch_shake_decay * delta, 0.0)
-		position = _base_pos + Vector2(
+		var shake_offset := Vector2(
 			randf_range(-_shake_strength, _shake_strength),
 			randf_range(-_shake_strength, _shake_strength)
 		)
+		if camera:
+			camera.offset = shake_offset
+		else:
+			position = _base_pos + shake_offset	
 	else:
-		position = _base_pos		
+		if camera:
+			camera.offset = Vector2.ZERO
+		position = _base_pos
+				
 	if _ko_active and ko_art:
 		_ko_frame_count += 1
 		if _ko_frame_count <= ko_pop_frames:
@@ -185,12 +216,40 @@ func _on_multi_punch_load_progress(larp_progress: float) -> void:
 	if load_charge_bar:
 		load_charge_bar.value = larp_progress
 		
+	var progressive_zoom := _base_zoom.lerp(charge_max_zoom, clampf(larp_progress, 0.0, 1.0))
+	_set_camera_zoom_instant_or_tween(progressive_zoom, 0.0)
+	
 func _on_multi_punch_load_finished() -> void:
 	if multi_punch_prompt:
 		multi_punch_prompt.visible = false
 	if load_charge_bar:
 		load_charge_bar.visible = false		
 		
+		_set_camera_zoom_instant_or_tween(
+			_base_zoom,
+			snap_to_base_time,
+			Tween.TRANS_EXPO,
+			Tween.EASE_OUT
+		)
+		
+func _on_punch_rain_progress(progress: float) -> void:
+	if _charge_tween and _charge_tween.is_valid() and _charge_tween.is_running():
+		return
+	
+	var start_zoom := charge_max_zoom
+	var clamped := clampf(progress, 0.0, 1.0)
+	var slow_t := pow(clamped, zoom_out_slow_power)
+	var target_zoom := _base_zoom.lerp(punch_zoom_out, slow_t)
+	_set_camera_zoom_instant_or_tween(target_zoom, 0.0)
+		
+func _on_punch_rain_ended() -> void:
+	_set_camera_zoom_instant_or_tween(
+		_base_zoom,
+		zoom_return_time,
+		Tween.TRANS_QUAD,
+		Tween.EASE_OUT
+	)		
+
 func _on_punch_landed(_side: String) -> void:
 	var amt := (rain_shake_amount if boss.get("is_raining_punches") else punch_shake_amount) * shake_multiplier
 	add_punch_shake(amt)	
@@ -260,8 +319,46 @@ func _trigger_perfect_dodge() -> void:
 		return
 	slowmo_active = true
 	Engine.time_scale = perfect_slowmo_scale
+	
+	# zoom in for perfect dodge (slight)
+	if camera:
+		if _zoom_tween and _zoom_tween.is_valid():
+			_zoom_tween.kill()
+		_zoom_tween = create_tween()
+		_zoom_tween.set_ignore_time_scale(true)
+		_zoom_tween.set_parallel(true)
+		_zoom_tween.tween_property(camera, "zoom", _base_zoom * near_miss_zoom, zoom_in_time)\
+				.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	
 	await get_tree().create_timer(perfect_slowmo_duration, true, false, true).timeout
 	Engine.time_scale = 1.0 
 	slowmo_active = false
 		
-	
+	if camera:
+		if _zoom_tween and _zoom_tween.is_valid():
+			_zoom_tween.kill()
+		_zoom_tween = create_tween()
+		_zoom_tween.set_ignore_time_scale(true)
+		_zoom_tween.set_parallel(true)
+		_zoom_tween.tween_property(camera, "zoom", _base_zoom, zoom_out_time)\
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				
+func _set_camera_zoom_instant_or_tween(
+	target_zoom: Vector2,
+	duration: float = 0.0,
+	trans: Tween.TransitionType = Tween.TRANS_QUAD,
+	ease_type: Tween.EaseType = Tween.EASE_OUT
+) -> void:
+	if camera == null:
+		return
+	if _charge_tween and _charge_tween.is_valid():
+		_charge_tween.kill()
+
+	if duration <= 0.0:
+		camera.zoom = target_zoom
+		return
+
+	_charge_tween = create_tween()
+	_charge_tween.set_ignore_time_scale(true)
+	_charge_tween.tween_property(camera, "zoom", target_zoom, duration)\
+		.set_trans(trans).set_ease(ease_type)
