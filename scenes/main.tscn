@@ -118,6 +118,7 @@ corner_radius_bottom_left = 4
 
 [node name="Node2D" type="Node2D" unique_id=1546564847]
 script = ExtResource("1_h2yge")
+perfect_window_ms = 80
 
 [node name="Background" type="Sprite2D" parent="." unique_id=839280885]
 modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)
@@ -264,14 +265,27 @@ theme_override_font_sizes/font_size = 25
 text = "goru"
 
 [node name="MultiPunchPrompt" type="Label" parent="HUD/UI" unique_id=318794827]
-visible = false
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 16.0
-offset_transform_enabled = true
-offset_transform_position = Vector2(280.96, 634.07)
-theme_override_font_sizes/font_size = 40
-text = "> many punches incoming!! dodge both ways rapidly!!!"
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -486.0
+offset_top = -24.0
+offset_right = 579.0
+offset_bottom = 180.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_position = Vector2(364.45, 463.965)
+theme_override_colors/font_color = Color(0.88348603, 0.4049248, 0.25881514, 1)
+theme_override_colors/font_outline_color = Color(0.48520416, 0.18368867, 0.08857707, 1)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 90
+text = "> many punches incoming!! 
+dodge both ways rapidly!!!"
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="LoadChargeBar" type="ProgressBar" parent="HUD/UI" unique_id=949773902]
 layout_mode = 0

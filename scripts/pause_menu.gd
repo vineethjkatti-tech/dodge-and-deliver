@@ -1,5 +1,7 @@
 extends Control
 
+const WOBBLE_SHADER: Shader = preload("res://scripts/wobble_button.gdshader")
+
 @onready var resume_button: Button = $VBoxContainer/ResumeButton
 @onready var restart_button: Button = $VBoxContainer/RestartButton
 @onready var main_menu_button: Button = $VBoxContainer/MainMenuButton
@@ -15,19 +17,30 @@ extends Control
 
 func _ready() -> void:
 	visible = false
+	
 	fullscreen.set_pressed_no_signal(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
 	fullscreen.toggled.connect(_on_fullscreen_toggled)
+	
 	resume_button.pressed.connect(_on_resume_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
 	main_menu_button.pressed.connect(_on_main_menu_pressed)
+	
 	music_slider.set_value_no_signal(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))))
 	music_slider.value_changed.connect(_on_music_volume_changed)
+	
 	sfx_slider.set_value_no_signal(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX"))))
 	sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 	close_button.pressed.connect(_on_close_button_pressed)
 	setting_button.pressed.connect(_on_setting_button_pressed)
+	
 	shake_slider_2.set_value_no_signal(float(get_tree().current_scene.get("shake_multiplier")))
 	shake_slider_2.value_changed.connect(_on_shake_amt_changed)
+	
+	_apply_wobbline(resume_button)
+	_apply_wobbline(restart_button)
+	_apply_wobbline(main_menu_button)
+	_apply_wobbline(close_button)
+	_apply_wobbline(setting_button)
 	
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
@@ -81,5 +94,28 @@ func _notification(what: int) -> void:
 			return
 		get_tree().paused = true
 		
+func _apply_wobbline(b: BaseButton) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = WOBBLE_SHADER
+	b.material = m
+	b.resized.connect(func() -> void: b.pivot_offset = b.size * 0.5)
+	b.mouse_entered.connect(func() -> void:
+		_tween_wobble(m, 5.0)
+		_tween_squash(b, Vector2(1.08, 0.92))
+	)
+	b.mouse_exited.connect(func() -> void:
+		_tween_wobble(m, 1.2)
+		_tween_squash(b, Vector2.ONE)
+	)
+	b.button_down.connect(func() -> void: _tween_squash(b, Vector2(0.92, 1.10)))
+	b.button_up.connect(func() -> void: _tween_squash(b, Vector2.ONE))
+
+func _tween_squash(b: BaseButton, target: Vector2) -> void:
+	var tw := create_tween()
+	tw.tween_property(b, "scale", target, 0.1)\
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	
+func _tween_wobble(m: ShaderMaterial, target: float) -> void:
+	var tw := create_tween()	
+	tw.tween_property(m, "shader_parameter/wobble_strength", target, 0.15)
 	

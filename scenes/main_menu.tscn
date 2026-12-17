@@ -64,21 +64,24 @@ theme_override_constants/separation = 15
 
 [node name="PlayButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=155548812]
 layout_mode = 2
-theme_override_colors/font_color = Color(1.1780599, 0.7976345, 0, 1)
+theme_override_colors/font_color = Color(0.92156863, 0.8509804, 0.654902, 1)
+theme_override_colors/font_pressed_color = Color(0.54901963, 0.47058824, 0.23921569, 1)
 theme_override_font_sizes/font_size = 103
 text = "> play!"
 flat = true
 
 [node name="QuitButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1302442334]
 layout_mode = 2
-theme_override_colors/font_color = Color(1.1780599, 0.7976345, 0, 1)
+theme_override_colors/font_color = Color(0.92156863, 0.8509804, 0.654902, 1)
+theme_override_colors/font_pressed_color = Color(0.54901963, 0.47058824, 0.23921569, 1)
 theme_override_font_sizes/font_size = 103
 text = "> quit :("
 flat = true
 
 [node name="HowToPlayButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1875347692]
 layout_mode = 2
-theme_override_colors/font_color = Color(1.1780599, 0.7976345, 0, 1)
+theme_override_colors/font_color = Color(0.92156863, 0.8509804, 0.654902, 1)
+theme_override_colors/font_pressed_color = Color(0.54901963, 0.47058824, 0.23921569, 1)
 theme_override_font_sizes/font_size = 103
 text = "> but how do you play?"
 flat = true

@@ -1,5 +1,7 @@
 extends Node2D
 
+const WOBBLE_SHADER: Shader = preload("res://scripts/wobble_button.gdshader")
+
 @onready var boss: Node2D = $Boss
 @onready var player: Node2D = $Player
 @onready var player_hp_bar: ProgressBar = $HUD/UI/PlayerHPBar
@@ -103,6 +105,10 @@ func _ready() -> void:
 	player.player_died.connect(_on_player_died)
 	boss.boss_health_changed.connect(_on_boss_health_changed)
 	boss.boss_died.connect(_on_boss_died)
+	
+	_apply_wobbline(retry_button)
+	_apply_wobbline(retry_button_ref)
+	_apply_wobbline(main_menu_button)
 	
 	if boss_hp_bar:
 		boss_hp_bar.visible = true
@@ -362,3 +368,28 @@ func _set_camera_zoom_instant_or_tween(
 	_charge_tween.set_ignore_time_scale(true)
 	_charge_tween.tween_property(camera, "zoom", target_zoom, duration)\
 		.set_trans(trans).set_ease(ease_type)
+		
+func _apply_wobbline(b: BaseButton) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = WOBBLE_SHADER
+	b.material = m
+	b.resized.connect(func() -> void: b.pivot_offset = b.size * 0.5)
+	b.mouse_entered.connect(func() -> void:
+		_tween_wobble(m, 5.0)
+		_tween_squash(b, Vector2(1.08, 0.92))
+	)
+	b.mouse_exited.connect(func() -> void:
+		_tween_wobble(m, 1.2)
+		_tween_squash(b, Vector2.ONE)
+	)
+	b.button_down.connect(func() -> void: _tween_squash(b, Vector2(0.92, 1.10)))
+	b.button_up.connect(func() -> void: _tween_squash(b, Vector2.ONE))
+
+func _tween_squash(b: BaseButton, target: Vector2) -> void:
+	var tw := create_tween()
+	tw.tween_property(b, "scale", target, 0.1)\
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	
+func _tween_wobble(m: ShaderMaterial, target: float) -> void:
+	var tw := create_tween()	
+	tw.tween_property(m, "shader_parameter/wobble_strength", target, 0.15)
