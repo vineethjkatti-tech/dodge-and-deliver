@@ -72,6 +72,10 @@ signal punch_rain_progress(progress: float) # 0.0 -> 1.0 across the rain
 @export var dead_sprite_scale: float = 1.0
 @export var dead_sprite_offset: Vector2 = Vector2.ZERO
 
+@export var parry_stagger_duration: float = 1.15
+
+@export var use_rhythm_rain: bool = true
+
 # scene nodes
 @onready var punch_fist: Sprite2D = $PunchFist
 @onready var body_visual: CanvasItem = get_node_or_null("Sprite2D")
@@ -103,7 +107,6 @@ var _body_base_scale: Vector2 = Vector2.ONE
 var hp: int = 4
 var _is_dead: bool = false
 var _multi_punches_completed: int = 0
-
 
 func _ready() -> void:
 	randomize()
@@ -169,6 +172,13 @@ func _process(delta: float) -> void:
 		_timer -= delta
 		if _timer <= 0.0:
 			_enter_cooldown(_get_current_cooldown())
+	elif state == "STAGERRED":
+		_timer -= delta
+		if _timer <= 0.0:
+			if body_visual:
+				body_visual.rotation_degrees = _body_base_rot
+				body_visual.modulate = Color.WHITE
+			_enter_cooldown(_get_current_cooldown())
 
 	_update_fist_ghosts(delta)
 	_update_load_sequence(delta)
@@ -178,21 +188,17 @@ func _process(delta: float) -> void:
 
 	if is_raining_punches:
 		_rain_timer -= delta
-		_rain_punch_timer -= delta
 
 		var rain_elapsed := maxf(rain_duration, 0.001) - maxf(_rain_timer, 0.0)
 		var rain_prog := clampf(rain_elapsed / maxf(rain_duration, 0.001), 0.0, 1.0)
 		punch_rain_progress.emit(rain_prog)
 
-		if _rain_punch_timer <= 0.0 and _rain_timer > 0.0:
-			_rain_punch_timer = float(rain_punch_interval)
-			attack_side = "LEFT" if randi() % 2 == 0 else "RIGHT"
-			state = "STRIKE"
-			if body_visual is Sprite2D:
-				(body_visual as Sprite2D).texture = KNIFE_HIT_BOD_TEX
-			body_visual.modulate = Color.WHITE
-			_launch_punch_fist(attack_side)
-			attack_landed.emit(attack_side)
+		# Only use the old fixed interval timer if rhythm rain is turned off
+		if not use_rhythm_rain:
+			_rain_punch_timer -= delta
+			if _rain_punch_timer <= 0.0 and _rain_timer > 0.0:
+				_rain_punch_timer = float(rain_punch_interval)
+				_fire_single_rain_punch()
 
 		if _rain_timer <= 0.0:
 			stop_punch_rain()
@@ -461,8 +467,41 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_K:
 			take_damage(max_hp)
 	
-		
+func _on_parried() -> void:
+	state = "STAGERRED"
+	attack_side = "NONE"
+	_timer = parry_stagger_duration
+	_hide_telegraphs()
+	_reset_punch_fist()
 	
+	# real body fix text
+	
+	if body_visual:
+		body_visual.rotation_degrees = _body_base_rot - 14.0 # knocked back tilt
+		body_visual.modulate = Color(2.0, 2.0, 2.0)       # white flash	
+		var t := create_tween()
+		t.set_ignore_time_scale(true)
+		t.tween_property(body_visual, "modualate", Color(0.85, 0.85, 1.0) , 0.18)
+		
+func _fire_single_rain_punch() -> void:
+	attack_side = "LEFT" if randi() % 2 == 0 else "RIGHT"
+	state = "STRIKE"
+	if body_visual is Sprite2D:
+		(body_visual as Sprite2D).texture = KNIFE_HIT_BOD_TEX
+	body_visual.modulate = Color.WHITE
+	_launch_punch_fist(attack_side)
+	attack_landed.emit(attack_side)
+	
+func on_rhythm_rain_step(_step: int) -> void:
+	if not use_rhythm_rain:
+		return
+	if is_player_dead or _is_dead or not is_raining_punches:
+		return
+	if _rain_timer <= 0.0:
+		return
+
+	_fire_single_rain_punch()
+		
 	
 	
 	

@@ -8,6 +8,9 @@ const GORU_IDLE_TEX := preload("res://art/goru/goru-Photoroom (1).png")
 const GORU_STAGGER_TEX := preload("res://art/goru/goru_subdued-Photoroom.png")
 const GORU_DEAD_TEX := preload("res://art/goru/goru_defeated-Photoroom (1).png")
 
+@export var parry_window: float = 0.20 
+@export var parry_cooldown: float = 0.55 # prevents spamming 😈
+
 @export var max_hp: int = 12
 @export var stagger_return_time: float = 0.4
 
@@ -46,8 +49,13 @@ var hp: int = 12
 var is_dead: bool = false
 var _fast_dodge_timer: float = 0.0
 var last_dodge_msec: int = 0
+var _parry_timer: float =0.0
+var _parry_cooldown_timer: float = 0.0
+var _base_scale: Vector2 = Vector2.ONE
 
 func _ready() -> void:
+	if sprite:
+		_base_scale = sprite.scale
 	hp = max_hp
 	is_dead = false
 	if use_viewport_edges:
@@ -68,6 +76,16 @@ func _process(delta: float) -> void:
 	if _fast_dodge_timer > 0.0:
 		_fast_dodge_timer = maxf(_fast_dodge_timer - delta, 0.0)
 	
+	if _parry_cooldown_timer > 0.0:
+		_parry_cooldown_timer = max(_parry_cooldown_timer - delta, 0.0)
+		
+	if _parry_timer > 0.0:
+		_parry_timer -= delta
+		if parry_cooldown <= 0.0 and not _is_staggered and not is_dead:
+			if sprite:
+				sprite.modulate = Color.WHITE
+				sprite.scale = _base_scale
+				
 	if is_dead:
 		return
 		
@@ -112,6 +130,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		dodge("LEFT")
 	elif event.is_action_pressed("dodge-right"):
 		dodge("RIGHT")
+	elif event.is_action_pressed("parry"):
+		try_parry()
 
 func _die() -> void:
 	is_dead = true
@@ -225,3 +245,33 @@ func _spawn_dash_trail(from_x: float, to_x: float) -> void:
 		larp_tween.tween_property(ghost, "modulate:a", 0.0, ghost_lifetime)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		larp_tween.finished.connect(ghost.queue_free)
+		
+func try_parry() -> void:
+	if is_dead or _is_staggered or _parry_cooldown_timer > 0.0:
+		return
+		
+	
+	_parry_timer = parry_window
+	_parry_cooldown_timer = parry_cooldown
+	
+	# visual cue so the user can see the parry window is active
+	if sprite:
+		sprite.modulate = Color(1.25, 1.35, 1.8)
+		sprite.scale = _base_scale * 1.08
+		
+func is_parrying() -> bool:
+	return _parry_timer > 0.0 and not _is_staggered and not is_dead
+	
+func on_parry_succes() -> void:
+	_parry_timer = 0.0
+	_parry_cooldown_timer = 0.12
+	
+	if sprite:
+		sprite.modulate = Color(2.0, 2.0, 2.0)
+		sprite.scale = _base_scale * 1.18
+		var t := create_tween()
+		t.set_ignore_time_scale(true)
+		t.set_parallel(true)
+		t.tween_property(sprite, "modualte", Color.WHITE, 0.14)
+		t.tween_property(sprite, "scale", _base_scale, 0.14)
+	

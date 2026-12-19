@@ -1,6 +1,8 @@
 extends Node2D
 
 const WOBBLE_SHADER: Shader = preload("res://scripts/wobble_button.gdshader")
+const IMPACT_BURST_SCRIPT := preload("res://scripts/impact_burst.gd")
+const FLOATING_TEXT_SCRIPT := preload("res://scripts/floating_text.gd")
 
 @onready var boss: Node2D = $Boss
 @onready var player: Node2D = $Player
@@ -20,6 +22,7 @@ const WOBBLE_SHADER: Shader = preload("res://scripts/wobble_button.gdshader")
 @onready var retry_button_ref: Button = $HUD/UI/GameOverMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/RetryButton
 @onready var perfect_label: Label = $HUD/PerfectLabel
 @onready var camera: Camera2D = get_node_or_null("Camera2D")
+@onready var fight_bgm: AudioStreamPlayer = $FightBGM
 
 @export var ko_pop_scale: Vector2 = Vector2(1.18, 1.18)
 @export var ko_pop_frames: int = 3 # those snappy arcade-like frames before punching on
@@ -47,6 +50,12 @@ const WOBBLE_SHADER: Shader = preload("res://scripts/wobble_button.gdshader")
 @export var snap_to_base_time: float = 0.10      
 @export var zoom_out_slow_power: float = 2.0
 
+@export var bgm_bpm: float = 180.0
+@export var beats_per_punch = 1.0
+@export var first_beat_offset: float = 0.15
+
+var _last_rythm_step: int = -1
+var _last_bgm_pos: float = 0.0
 var _run_start_msec: int = 0
 var _ko_active: bool = false
 var _ko_frame_count: int = 0
@@ -59,8 +68,11 @@ var _perfect_tween: Tween
 var _base_zoom: Vector2 = Vector2.ONE
 var _zoom_tween: Tween
 var _charge_tween: Tween
+var _last_boss_hp: int = 0
 
 func _ready() -> void:
+	if boss:
+		_last_boss_hp = boss.hp
 	if camera:
 		_base_zoom = camera.zoom
 		camera.anchor_mode = Camera2D.ANCHOR_MODE_DRAG_CENTER
@@ -120,6 +132,7 @@ func _ready() -> void:
 		player_hp_bar.value = player.hp
 		
 func _process(delta: float) -> void:
+	_update_bgm_beat_clock()
 	if load_charge_bar and boss and not bool(boss.get("is_multi_punch_loading")):
 		load_charge_bar.visible = false
 	if _shake_strength > 0.0:
@@ -173,23 +186,47 @@ func trigger_ko_art(source: String = "GORU") -> void:
 func _on_attack_landed(side: String) -> void:
 	if player.is_dead:
 		return
+		
+	# check parry first
+	var parried: bool = (not boss.is_raining_punches) and player.has_method("is_parrying") and bool(player.is_parrying())
+	if parried:
+		player.on_parry_succes()
+		if boss.has_method("on_parried"):
+			boss.on_parried
+		_trigger_parry_juice()
+		return
+		
 		_dodges_landed += 1
 
 	var larp_dodge := player.has_method("is_dodging_fast") and bool(player.is_dodging_fast())
 	var safe_lane := "RIGHT" if side == "LEFT" else "LEFT"
 	var safe_by_lane : bool = (not boss.is_raining_punches) and (player.current_lane == safe_lane)
-
+	
 	if larp_dodge or safe_by_lane:
-		print("CLEAN DODGE!")
 		if boss.has_method("on_player_dodged"):
 			boss.on_player_dodged(side)
-			var delay_ms : int = Time.get_ticks_msec() - player.last_dodge_msec
-			if delay_ms <= perfect_window_ms and not boss.is_raining_punches:
-				_trigger_perfect_dodge()
 	else:
-		print("HIT!")
-		if player.has_method("play_hurt_reaction"):
-			player.play_hurt_reaction()
+		player.take_damage(1)
+		
+		# spawn starburst at contact point (nudged slightly toward the punch side)
+		var side_offset := Vector2(-35.0, -40.0) if side == "LEFT" else Vector2(35.0, -40.0)
+		_spawn_impact_burst(player.global_position + side_offset, Color(1.0, 0.35, 0.2))
+		_spawn_floating_text(player.global_position + Vector2(0.0, -90.0), "-1 HP", Color(1.0, 0.28, 0.28), 42)
+		
+func _trigger_parry_juice() -> void:
+	var clash_pos: Vector2 = player.global_position.lerp(boss.global_position, 0.45)
+	_spawn_impact_burst(clash_pos, Color(0.55, 0.95, 1.0)) # bright electric blue
+	_spawn_floating_text(player.global_position + Vector2(0.0, -110.0), "PARRY!", Color(0.55, 0.95, 1.0), 56)
+	
+	if has_method("add_punch_shake"):
+		add_punch_shake(14.0)
+		
+	# 65 ms hit-stop only when slow-mo not alr running
+	if not get("slowmo_active"):
+		Engine.time_scale = 0.05
+		await get_tree().create_timer(0.065, true, false, true).timeout
+		if not get("slowmo_active"):
+			Engine.time_scale = 1.0
 			
 func _on_player_health_changed(current_hp: int, max_hp: int) -> void:
 	if player_hp_bar:
@@ -268,6 +305,14 @@ func _on_boss_health_changed(current_hp: int, max_hp: int) -> void:
 	if boss_hp_bar:
 		boss_hp_bar.max_value = max_hp
 		boss_hp_bar.value = current_hp
+		
+		# only trigger if knifey loses HP (not on scene start)
+	if current_hp < _last_boss_hp:
+		var dmg := _last_boss_hp - current_hp
+		_spawn_impact_burst(boss.global_position + Vector2(0.0, -20.0), Color(1.0, 0.92, 0.25))
+		_spawn_floating_text(boss.global_position + Vector2(0.0, -110.0), "-%d" % dmg, Color(1.0, 0.9, 0.25), 54)
+	
+	_last_boss_hp = current_hp
 		
 func _on_boss_died() -> void:
 	await get_tree().create_timer(game_over_delay).timeout
@@ -393,3 +438,46 @@ func _tween_squash(b: BaseButton, target: Vector2) -> void:
 func _tween_wobble(m: ShaderMaterial, target: float) -> void:
 	var tw := create_tween()	
 	tw.tween_property(m, "shader_parameter/wobble_strength", target, 0.15)
+	
+func _spawn_impact_burst(world_pos: Vector2, color: Color = Color(1.0, 0.92, 0.25)) -> void:
+	var burst := Node2D.new()
+	burst.set_script(IMPACT_BURST_SCRIPT)
+	burst.fill_color = color
+	burst.global_position = world_pos
+	add_child(burst)
+	
+func _spawn_floating_text(world_pos: Vector2, text: String, color: Color, font_size: int = 44) -> void:
+	var ft := Node2D.new()
+	ft.global_position = world_pos
+	ft.set_script(FLOATING_TEXT_SCRIPT)
+	add_child(ft)
+	ft.setup(text, color, font_size)
+	
+func _update_bgm_beat_clock() -> void:
+	if fight_bgm == null or not fight_bgm.playing:
+		return
+	
+	# song time compensated for audio mix + outpu latency
+	var raw_pos: float = fight_bgm.get_playback_position()
+	var song_time: float = raw_pos + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
+	song_time = maxf(song_time - first_beat_offset, 0.0)
+	
+	# detect bgm loop so the step counter reset accuraely
+	if raw_pos < _last_bgm_pos - 0.5:
+		_last_rythm_step = -1
+	_last_bgm_pos = raw_pos
+	
+	var seconds_per_Step: float = (60.0 / maxf(bgm_bpm, 1.0)) * beats_per_punch
+	var current_step: int = floori(song_time / seconds_per_Step)
+	
+	if current_step > _last_rythm_step:
+		_last_rythm_step = current_step
+	_on_bgm_rhythm_step(current_step)
+
+
+func _on_bgm_rhythm_step(step: int) -> void:
+	if boss and boss.has_method("on_rhythm_rain_step"):
+		boss.on_rhythm_rain_step(step)
+	
+	
+	

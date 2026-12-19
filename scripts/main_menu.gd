@@ -18,6 +18,7 @@ func _ready() -> void:
 	_apply_wobbline(play_button)
 	_apply_wobbline(how_to_play_button)
 	_apply_wobbline(quit_button)
+	_apply_wobbline(close_button)
 	
 func _on_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
