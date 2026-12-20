@@ -118,7 +118,28 @@ corner_radius_bottom_left = 4
 
 [node name="Node2D" type="Node2D" unique_id=1546564847]
 script = ExtResource("1_h2yge")
+ko_pop_scale = null
+ko_pop_frames = null
+punch_shake_amount = null
+shake_multiplier = null
+rain_shake_amount = null
+punch_shake_decay = null
 perfect_window_ms = 80
+perfect_slowmo_scale = null
+perfect_slowmo_duration = null
+_dodges_landed = null
+main_menu_scene = null
+game_over_delay = null
+near_miss_zoom = null
+zoom_in_time = null
+zoom_out_time = null
+charge_max_zoom = null
+punch_zoom_out = null
+punch_zoom_out_time = null
+zoom_return_time = null
+snap_to_base_time = null
+zoom_out_slow_power = null
+recorded_rain_chart = null
 
 [node name="Background" type="Sprite2D" parent="." unique_id=839280885]
 modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)

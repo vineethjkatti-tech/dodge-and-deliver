@@ -159,7 +159,35 @@ func _process(delta: float) -> void:
 			multi_punch_load_finished.emit()
 			start_punch_rain()
 		return
-		
+
+	_update_fist_ghosts(delta)
+	_update_load_sequence(delta)
+
+	if is_player_dead or _is_dead:
+		return
+
+	if is_raining_punches:
+		_rain_timer -= delta
+
+		var rain_elapsed := maxf(rain_duration, 0.001) - maxf(_rain_timer, 0.0)
+		var rain_prog := clampf(rain_elapsed / maxf(rain_duration, 0.001), 0.0, 1.0)
+		punch_rain_progress.emit(rain_prog)
+
+		# Fallback random timer ONLY if use_rhythm_rain is turned OFF
+		if not use_rhythm_rain:
+			_rain_punch_timer -= delta
+			if _rain_punch_timer <= 0.0 and _rain_timer > 0.0:
+				_rain_punch_timer = float(rain_punch_interval)
+				_fire_single_rain_punch()
+
+		if _rain_timer <= 0.0:
+			stop_punch_rain()
+			_multi_punches_completed += 1
+			take_damage(1)
+			if not _is_dead:
+				_enter_cooldown(_get_current_cooldown())
+		return
+
 	if state == "IDLE":
 		_timer -= delta
 		if _timer <= 0.0:
@@ -179,35 +207,7 @@ func _process(delta: float) -> void:
 				body_visual.rotation_degrees = _body_base_rot
 				body_visual.modulate = Color.WHITE
 			_enter_cooldown(_get_current_cooldown())
-
-	_update_fist_ghosts(delta)
-	_update_load_sequence(delta)
-
-	if is_player_dead or _is_dead:
-		return
-
-	if is_raining_punches:
-		_rain_timer -= delta
-
-		var rain_elapsed := maxf(rain_duration, 0.001) - maxf(_rain_timer, 0.0)
-		var rain_prog := clampf(rain_elapsed / maxf(rain_duration, 0.001), 0.0, 1.0)
-		punch_rain_progress.emit(rain_prog)
-
-		# Only use the old fixed interval timer if rhythm rain is turned off
-		if not use_rhythm_rain:
-			_rain_punch_timer -= delta
-			if _rain_punch_timer <= 0.0 and _rain_timer > 0.0:
-				_rain_punch_timer = float(rain_punch_interval)
-				_fire_single_rain_punch()
-
-		if _rain_timer <= 0.0:
-			stop_punch_rain()
-			_multi_punches_completed += 1
-			take_damage(1)
-			if not _is_dead:
-				_enter_cooldown(_get_current_cooldown())
-		return
-
+			
 # function to dislay the punch telegraphs
 func _start_telegraph() -> void:
 	attack_side = "LEFT" if randi() % 2 == 0 else "RIGHT"
@@ -483,24 +483,28 @@ func _on_parried() -> void:
 		t.set_ignore_time_scale(true)
 		t.tween_property(body_visual, "modualate", Color(0.85, 0.85, 1.0) , 0.18)
 		
-func _fire_single_rain_punch() -> void:
-	attack_side = "LEFT" if randi() % 2 == 0 else "RIGHT"
+func get_rain_phase_index() -> int:
+	return _multi_punches_completed
+	
+func _fire_single_rain_punch(forced_side: String = "") -> void:
+	attack_side = forced_side if forced_side != "" else("LEFT" if randi() % 2 == 0 else "RIGHT")
 	state = "STRIKE"
 	if body_visual is Sprite2D:
 		(body_visual as Sprite2D).texture = KNIFE_HIT_BOD_TEX
-	body_visual.modulate = Color.WHITE
+	if body_visual:
+		body_visual.modulate = Color.WHITE
 	_launch_punch_fist(attack_side)
 	attack_landed.emit(attack_side)
-	
-func on_rhythm_rain_step(_step: int) -> void:
+		
+func trigger_charted_rain_punch(side: String) -> void:
 	if not use_rhythm_rain:
 		return
 	if is_player_dead or _is_dead or not is_raining_punches:
 		return
 	if _rain_timer <= 0.0:
 		return
-
-	_fire_single_rain_punch()
+	_fire_single_rain_punch(side)
+	
 		
 	
 	

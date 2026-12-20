@@ -3,6 +3,27 @@ extends Node2D
 const WOBBLE_SHADER: Shader = preload("res://scripts/wobble_button.gdshader")
 const IMPACT_BURST_SCRIPT := preload("res://scripts/impact_burst.gd")
 const FLOATING_TEXT_SCRIPT := preload("res://scripts/floating_text.gd")
+const RAIN_CHARTS: Array = [
+	# Rain #1 (replace with your recorded array)
+	[
+		{"t": 0.30, "side": "LEFT"},
+		{"t": 0.65, "side": "RIGHT"},
+		{"t": 1.00, "side": "LEFT"},
+	],
+	# Rain #2 (replace with your recorded array)
+	[
+		{"t": 0.25, "side": "RIGHT"},
+		{"t": 0.50, "side": "RIGHT"},
+		{"t": 0.85, "side": "LEFT"},
+	],
+	# Rain #3 (replace with your recorded array)
+	[
+		{"t": 0.20, "side": "LEFT"},
+		{"t": 0.40, "side": "RIGHT"},
+		{"t": 0.60, "side": "LEFT"},
+		{"t": 0.80, "side": "RIGHT"},
+	],
+]
 
 @onready var boss: Node2D = $Boss
 @onready var player: Node2D = $Player
@@ -50,12 +71,8 @@ const FLOATING_TEXT_SCRIPT := preload("res://scripts/floating_text.gd")
 @export var snap_to_base_time: float = 0.10      
 @export var zoom_out_slow_power: float = 2.0
 
-@export var bgm_bpm: float = 180.0
-@export var beats_per_punch = 1.0
-@export var first_beat_offset: float = 0.15
+@export var recorded_rain_chart: bool = false
 
-var _last_rythm_step: int = -1
-var _last_bgm_pos: float = 0.0
 var _run_start_msec: int = 0
 var _ko_active: bool = false
 var _ko_frame_count: int = 0
@@ -69,11 +86,21 @@ var _base_zoom: Vector2 = Vector2.ONE
 var _zoom_tween: Tween
 var _charge_tween: Tween
 var _last_boss_hp: int = 0
+var _recorded_chart: Array[Dictionary] = []
+var _chart_idx: int = 0
+var _rain_elapsed: float = 0.0
+var _active_rain_chart: Array = []
+
+
 
 func _ready() -> void:
+	if boss.has_signal("punch_rain_started"):
+		boss.punch_rain_started.connect(_on_punch_rain_started)
+		
 	if boss:
 		_last_boss_hp = boss.hp
 	if camera:
+		
 		_base_zoom = camera.zoom
 		camera.anchor_mode = Camera2D.ANCHOR_MODE_DRAG_CENTER
 		camera.position = Vector2(640.0, 360.0)
@@ -132,7 +159,7 @@ func _ready() -> void:
 		player_hp_bar.value = player.hp
 		
 func _process(delta: float) -> void:
-	_update_bgm_beat_clock()
+	_update_rain_chart(delta)
 	if load_charge_bar and boss and not bool(boss.get("is_multi_punch_loading")):
 		load_charge_bar.visible = false
 	if _shake_strength > 0.0:
@@ -286,12 +313,17 @@ func _on_punch_rain_progress(progress: float) -> void:
 	_set_camera_zoom_instant_or_tween(target_zoom, 0.0)
 		
 func _on_punch_rain_ended() -> void:
+	if recorded_rain_chart:
+		print("\n=== COPY THIS INTO RAIN_CHARTS  ===")
+		print(JSON.stringify(_recorded_chart), ", ")
+		print("=======================================\n")
+
 	_set_camera_zoom_instant_or_tween(
 		_base_zoom,
 		zoom_return_time,
 		Tween.TRANS_QUAD,
 		Tween.EASE_OUT
-	)		
+	)
 
 func _on_punch_landed(_side: String) -> void:
 	var amt := (rain_shake_amount if boss.get("is_raining_punches") else punch_shake_amount) * shake_multiplier
@@ -452,32 +484,52 @@ func _spawn_floating_text(world_pos: Vector2, text: String, color: Color, font_s
 	ft.set_script(FLOATING_TEXT_SCRIPT)
 	add_child(ft)
 	ft.setup(text, color, font_size)
+
+func _on_punch_rain_started(_duration: float) -> void:
+	_rain_elapsed = 0.0
+	_chart_idx = 0
 	
-func _update_bgm_beat_clock() -> void:
-	if fight_bgm == null or not fight_bgm.playing:
+	if recorded_rain_chart:
+		_recorded_chart.clear()
+		print(">> RECORDING RAIN CHART: Tap Left/Right (orA/D) to the beat!")
 		return
+		
+	if RAIN_CHARTS.is_empty():
+		_active_rain_chart = []
+		return
+		
+	var phase: int = boss.get_rain_phase_index() if boss.has_method("get_rain_phase_index") else 0
+	_active_rain_chart = RAIN_CHARTS[phase % RAIN_CHARTS.size()]
 	
-	# song time compensated for audio mix + outpu latency
-	var raw_pos: float = fight_bgm.get_playback_position()
-	var song_time: float = raw_pos + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
-	song_time = maxf(song_time - first_beat_offset, 0.0)
-	
-	# detect bgm loop so the step counter reset accuraely
-	if raw_pos < _last_bgm_pos - 0.5:
-		_last_rythm_step = -1
-	_last_bgm_pos = raw_pos
-	
-	var seconds_per_Step: float = (60.0 / maxf(bgm_bpm, 1.0)) * beats_per_punch
-	var current_step: int = floori(song_time / seconds_per_Step)
-	
-	if current_step > _last_rythm_step:
-		_last_rythm_step = current_step
-	_on_bgm_rhythm_step(current_step)
+func _update_rain_chart(delta: float) -> void:
+	if boss == null or not bool(boss.get("is_raining_punches")):
+		return
 
+	_rain_elapsed += delta
+	if recorded_rain_chart or _active_rain_chart.is_empty():
+		return
 
-func _on_bgm_rhythm_step(step: int) -> void:
-	if boss and boss.has_method("on_rhythm_rain_step"):
-		boss.on_rhythm_rain_step(step)
+	while _chart_idx < _active_rain_chart.size() and _rain_elapsed >= float(_active_rain_chart[_chart_idx]["t"]):
+		var side: String = str(_active_rain_chart[_chart_idx]["side"])
+		_chart_idx += 1
+		if boss.has_method("trigger_charted_rain_punch"):
+			boss.trigger_charted_rain_punch(side)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not recorded_rain_chart:
+		return
+	if boss == null or not bool(boss.get("is_raining_punches")):
+		return
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		var t := snappedf(_rain_elapsed, 0.001)
+		if event.keycode == KEY_LEFT or event.keycode == KEY_A:
+			_recorded_chart.append({"t": t, "side": "LEFT"})
+			print("LEFT @ ", t)
+		elif event.keycode == KEY_RIGHT or event.keycode == KEY_D:
+			_recorded_chart.append({"t": t, "side": "RIGHT"})
+			print("RIGHT @ ", t)
+
 	
 	
 	
