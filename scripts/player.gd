@@ -247,9 +247,12 @@ func _spawn_dash_trail(from_x: float, to_x: float) -> void:
 		larp_tween.finished.connect(ghost.queue_free)
 		
 func try_parry() -> void:
-	if is_dead or _is_staggered or _parry_cooldown_timer > 0.0:
+	if is_dead:
 		return
 		
+	if _is_staggered:
+		_is_staggered = false
+		_stagger_timer = 0.0
 	
 	_parry_timer = parry_window
 	_parry_cooldown_timer = parry_cooldown

@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://clly7ftvoeuri" path="res://scripts/pause_menu.gd" id="6_272bh"]
 [ext_resource type="AudioStream" uid="uid://y1ttjwg5hiwg" path="res://audio/BG/BGM_2.mp3" id="7_tipki"]
 [ext_resource type="AudioStream" uid="uid://cneacwm46t8xv" path="res://audio/SFX/KOBells.mp3" id="8_85g3d"]
+[ext_resource type="AudioStream" uid="uid://bpot7j5qrrt3g" path="res://audio/SFX/ParrySFX.mp3" id="9_85g3d"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1bvp3"]
 bg_color = Color(0.34117648, 0, 0.015686275, 1)
@@ -614,5 +615,8 @@ bus = &"SFX"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1344948233]
 anchor_mode = 0
+
+[node name="ParrySFX" type="AudioStreamPlayer" parent="." unique_id=1252852098]
+stream = ExtResource("9_85g3d")
 
 [editable path="Boss"]

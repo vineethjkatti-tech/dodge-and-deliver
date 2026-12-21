@@ -133,6 +133,7 @@ const SONG_CHART: Array = [
 @onready var perfect_label: Label = $HUD/PerfectLabel
 @onready var camera: Camera2D = get_node_or_null("Camera2D")
 @onready var fight_bgm: AudioStreamPlayer = $FightBGM
+@onready var parry_sfx: AudioStreamPlayer = $ParrySFX
 
 @export var ko_pop_scale: Vector2 = Vector2(1.18, 1.18)
 @export var ko_pop_frames: int = 3 # those snappy arcade-like frames before punching on
@@ -163,6 +164,12 @@ const SONG_CHART: Array = [
 @export var recorded_rain_chart: bool = false
 @export var _telegraph_lead_time: float = 0.35 
 
+@export var parry_streak_decay: float = 4.0
+@export var parry_breather_duration: float = 1.0
+
+var _parry_breather_timer: float = 0.0
+var parry_streak: int = 0
+var _parry_streak_timer: float = 0.0
 var _run_start_msec: int = 0
 var _ko_active: bool = false
 var _ko_frame_count: int = 0
@@ -187,6 +194,8 @@ var _active_rain_chart: Array = []
 
 
 func _ready() -> void:
+	boss.telegraph_started.connect(_on_boss_telegraph_started)
+	
 	if boss.has_signal("punch_rain_started"):
 		boss.punch_rain_started.connect(_on_punch_rain_started)
 		
@@ -252,6 +261,8 @@ func _ready() -> void:
 		player_hp_bar.value = player.hp
 		
 func _process(delta: float) -> void:
+	if parry_breather_duration > 0.0:
+		_parry_breather_timer = maxf(_parry_breather_timer - delta, 0.0)
 	_update_song_chart()
 	_update_rain_chart(delta)
 	if load_charge_bar and boss and not bool(boss.get("is_multi_punch_loading")):
@@ -312,6 +323,8 @@ func _update_song_chart() -> void:
 	while _telegraph_idx < SONG_CHART.size() and song_time >= float(SONG_CHART[_telegraph_idx]["t"]) - _telegraph_lead_time:
 		var t_side: String = str(SONG_CHART[_telegraph_idx]["side"])
 		_telegraph_idx += 1
+		if _parry_breather_timer > 0.0:
+			continue
 		if boss and boss.has_method("show_charted_telegraph"):
 			boss.show_charted_telegraph(t_side)
 
@@ -319,6 +332,8 @@ func _update_song_chart() -> void:
 	while _strike_idx < SONG_CHART.size() and song_time >= float(SONG_CHART[_strike_idx]["t"]):
 		var s_side: String = str(SONG_CHART[_strike_idx]["side"])
 		_strike_idx += 1
+		if _parry_breather_timer > 0.0:
+			continue
 		if boss and boss.has_method("fire_charted_strike"):
 			boss.fire_charted_strike(s_side)
 
@@ -327,6 +342,7 @@ func _update_song_chart() -> void:
 		_chart_finished = true
 		if boss and boss.has_method("take_damage"):
 			boss.take_damage(boss.max_hp)
+			
 func trigger_ko_art(source: String = "GORU") -> void:
 	if kosfx and kosfx.stream:
 		kosfx.play()
@@ -345,9 +361,15 @@ func _on_attack_landed(side: String) -> void:
 	if player.is_dead:
 		return
 
+	if _parry_breather_timer > 0.0:
+		return
+
 	# Check parry first
 	var parried: bool = (not boss.is_raining_punches) and player.has_method("is_parrying") and bool(player.is_parrying())
 	if parried:
+		_parry_breather_timer = parry_breather_duration 
+		parry_streak += 1
+		_parry_streak_timer = parry_streak_decay
 		player.on_parry_succes()
 		if boss.has_method("_on_parried"):
 			boss._on_parried()
@@ -366,13 +388,29 @@ func _on_attack_landed(side: String) -> void:
 		_spawn_impact_burst(player.global_position + side_offset, Color(1.0, 0.35, 0.2))
 		_spawn_floating_text(player.global_position + Vector2(0.0, -90.0), "-1 HP", Color(1.0, 0.28, 0.28), 42)
 		
+	if parried:
+		parry_streak += 1
+		_parry_streak_timer = parry_streak_decay
+		player.on_parry_success()
+		if boss.has_method("on_parried"):
+			boss.on_parried()
+		_trigger_parry_juice()
+		return
+		
 func _trigger_parry_juice() -> void:
+	var parry_color: Color = _get_parry_color(parry_streak)
+	var parry_text: String = "PARRY!" if parry_streak <= 1 else "PARRY x" + str(parry_streak) + "!"
+	var text_size: int = 56 if parry_streak <= 1 else 64
+	
+	_play_parry_sound(parry_streak)
+	
 	var clash_pos: Vector2 = player.global_position.lerp(boss.global_position, 0.45)
 	_spawn_impact_burst(clash_pos, Color(0.55, 0.95, 1.0)) # bright electric blue
 	_spawn_floating_text(player.global_position + Vector2(0.0, -110.0), "PARRY!", Color(0.55, 0.95, 1.0), 56)
+	_play_parry_sound(parry_streak)
 	
 	if has_method("add_punch_shake"):
-		add_punch_shake(14.0)
+		add_punch_shake(20.0)
 		
 	# 65 ms hit-stop only when slow-mo not alr running
 	if not get("slowmo_active"):
@@ -638,6 +676,8 @@ func _update_rain_chart(delta: float) -> void:
 	while _chart_idx < _active_rain_chart.size() and _rain_elapsed >= float(_active_rain_chart[_chart_idx]["t"]):
 		var side: String = str(_active_rain_chart[_chart_idx]["side"])
 		_chart_idx += 1
+		if _parry_breather_timer > 0.0:
+			continue
 		if boss.has_method("trigger_charted_rain_punch"):
 			boss.trigger_charted_rain_punch(side)
 
@@ -657,6 +697,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			print("const SONG_CHART: Array = ", JSON.stringify(_recorded_chart))
 			print("=================================\n")
 
+func _play_parry_sound(streak: int) -> void:
+	if parry_sfx and parry_sfx.stream:
+		# streak 1 == 1.0, 2 = 1.12.....
+		parry_sfx.pitch_scale = clampf(1.0 + (streak -1) * 0.12, 1.0, 1.6)
+		parry_sfx.play()
+		
+func _get_parry_color(streak: int) -> Color:
+	if streak >= 3:
+		return Color(1.0, 0.98, 0.92) # white-hot
+	elif streak == 2:
+		return Color(1.0, 0.75, 0.0) # gold
+	return Color(0.55, 0.95, 1.0) # cyan
+			
+func _on_boss_telegraph_started(side: String) -> void:
+	if parry_streak < 2 or boss == null:
+		return
 	
+	var x_nudge := -35.0 if side == "LEFT" else 35.0
+	var spark_pos := boss.global_position + Vector2(x_nudge, -40.0)
 	
+	var spark_color := _get_parry_color(parry_streak)
 	
+	_spawn_impact_burst(spark_pos, spark_color)
