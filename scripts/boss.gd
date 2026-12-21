@@ -474,15 +474,16 @@ func _on_parried() -> void:
 	_timer = parry_stagger_duration
 	_hide_telegraphs()
 	_reset_punch_fist()
-	
-	# real body fix text
-	
+
 	if body_visual:
-		body_visual.rotation_degrees = _body_base_rot - 14.0 # knocked back tilt
-		body_visual.modulate = Color(2.0, 2.0, 2.0)       # white flash	
+		body_visual.rotation_degrees = _body_base_rot - 14.0
+		body_visual.modulate = Color(2.0, 2.0, 2.0)
 		var t := create_tween()
 		t.set_ignore_time_scale(true)
-		t.tween_property(body_visual, "modualate", Color(0.85, 0.85, 1.0) , 0.18)
+		t.set_parallel(true)
+		t.tween_property(body_visual, "modulate", Color.WHITE, 0.25)
+		t.tween_property(body_visual, "rotation_degrees", _body_base_rot, 0.35)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		
 func get_rain_phase_index() -> int:
 	return _multi_punches_completed

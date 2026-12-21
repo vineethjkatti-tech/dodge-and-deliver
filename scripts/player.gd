@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 		
 	if _parry_timer > 0.0:
 		_parry_timer -= delta
-		if parry_cooldown <= 0.0 and not _is_staggered and not is_dead:
+		if _parry_timer <= 0.0 and not _is_staggered and not is_dead:
 			if sprite:
 				sprite.modulate = Color.WHITE
 				sprite.scale = _base_scale
@@ -251,8 +251,7 @@ func try_parry() -> void:
 		return
 		
 	if _is_staggered:
-		_is_staggered = false
-		_stagger_timer = 0.0
+		_end_stagger()
 	
 	_parry_timer = parry_window
 	_parry_cooldown_timer = parry_cooldown
@@ -275,6 +274,6 @@ func on_parry_succes() -> void:
 		var t := create_tween()
 		t.set_ignore_time_scale(true)
 		t.set_parallel(true)
-		t.tween_property(sprite, "modualte", Color.WHITE, 0.14)
+		t.tween_property(sprite, "modulate", Color.WHITE, 0.14)
 		t.tween_property(sprite, "scale", _base_scale, 0.14)
 	

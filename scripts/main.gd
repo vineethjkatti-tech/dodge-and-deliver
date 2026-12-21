@@ -263,6 +263,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if parry_breather_duration > 0.0:
 		_parry_breather_timer = maxf(_parry_breather_timer - delta, 0.0)
+	if _parry_breather_timer == 0.0:
+		parry_streak = 0
 	_update_song_chart()
 	_update_rain_chart(delta)
 	if load_charge_bar and boss and not bool(boss.get("is_multi_punch_loading")):
@@ -401,13 +403,12 @@ func _trigger_parry_juice() -> void:
 	var parry_color: Color = _get_parry_color(parry_streak)
 	var parry_text: String = "PARRY!" if parry_streak <= 1 else "PARRY x" + str(parry_streak) + "!"
 	var text_size: int = 56 if parry_streak <= 1 else 64
-	
+
 	_play_parry_sound(parry_streak)
-	
+
 	var clash_pos: Vector2 = player.global_position.lerp(boss.global_position, 0.45)
-	_spawn_impact_burst(clash_pos, Color(0.55, 0.95, 1.0)) # bright electric blue
-	_spawn_floating_text(player.global_position + Vector2(0.0, -110.0), "PARRY!", Color(0.55, 0.95, 1.0), 56)
-	_play_parry_sound(parry_streak)
+	_spawn_impact_burst(clash_pos, parry_color)
+	_spawn_floating_text(player.global_position + Vector2(0.0, -110.0), parry_text, parry_color, text_size)
 	
 	if has_method("add_punch_shake"):
 		add_punch_shake(20.0)
@@ -425,13 +426,15 @@ func _on_player_health_changed(current_hp: int, max_hp: int) -> void:
 		player_hp_bar.value = current_hp
 		
 func _on_player_died() -> void:
-	await get_tree().create_timer(game_over_delay).timeout
-	_show_end_screen(false)
 	print("GORU DEFEATED")
 	if boss and boss.has_method("set_player_dead"):
 		boss.set_player_dead(true)
-	# calls the function when goru dies
+		# calls the function when goru dies
 	trigger_ko_art("GORU")
+	
+	
+	await get_tree().create_timer(game_over_delay).timeout
+	_show_end_screen(false)
 	
 	# wait for a sercond to display ko art
 	await get_tree().create_timer(game_over_delay).timeout
