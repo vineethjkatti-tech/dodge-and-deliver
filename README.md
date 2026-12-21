@@ -14,6 +14,8 @@ There are only **three** contorls in this game:
 
 3. _Rapid_ **A and D** (or arrow keys) for **multi punch**.
 
+4. **W** or **Up Arrow** for **_Parry_**..
+
 ## Gameplay 
 
 You are a _toaster_ named **goru** and you are in a **faceoff** against **knifey**.  And the place you happen to be in is **Osaka Streetside**. Soooo, you gobble some **taiyaki** and get down to **dodge** cruel **knifey's** HUGE punches..
@@ -34,6 +36,13 @@ You are a _toaster_ named **goru** and you are in a **faceoff** against **knifey
 1. Cutscenes
 2. Art redraw
 3. Rythm based dodging mechanic maybe
+
+## Re-Ship Details:
+
+1. Added **Parry** mechanic for **goru!**
+2. Added **Impact Burst** effect for when either the enemy or grou is **hit**.
+3. Added **FLoating Text** - **_-1hp_** for when either enemy or goru **takes damage**
+4. Added **Rythm-Based** dodging mechanic where punches **folow** music beats!!
 
 ## Art
 
