@@ -75,6 +75,7 @@ signal punch_rain_progress(progress: float) # 0.0 -> 1.0 across the rain
 @export var parry_stagger_duration: float = 1.15
 
 @export var use_rhythm_rain: bool = true
+@export var use_full_song_chart: bool = false
 
 # scene nodes
 @onready var punch_fist: Sprite2D = $PunchFist
@@ -166,8 +167,8 @@ func _process(delta: float) -> void:
 	if is_player_dead or _is_dead:
 		return
 
-	if is_raining_punches:
-		_rain_timer -= delta
+	if use_full_song_chart:
+		return
 
 		var rain_elapsed := maxf(rain_duration, 0.001) - maxf(_rain_timer, 0.0)
 		var rain_prog := clampf(rain_elapsed / maxf(rain_duration, 0.001), 0.0, 1.0)
@@ -504,7 +505,37 @@ func trigger_charted_rain_punch(side: String) -> void:
 	if _rain_timer <= 0.0:
 		return
 	_fire_single_rain_punch(side)
+
+func show_charted_telegraph(side: String) -> void:
+	if is_player_dead or _is_dead:
+		return
+	attack_side = side
+	state = "TELEGRAPH"
+	_hide_telegraphs()
+	if telegraphs_enabled:
+		if side == "LEFT" and telegraph_left:
+			telegraph_left.visible = true
+		elif side == "RIGHT" and telegraph_right:
+			telegraph_right.visible = true
+	if body_visual is Sprite2D:
+		(body_visual as Sprite2D).texture = KNIFE_LOAD_TEX
+		body_visual.modulate = Color.WHITE
+		body_visual.scale = _body_base_scale
+		
+func fire_charted_strike(side: String) -> void:
+	if is_player_dead or _is_dead:
+		return
+	attack_side = side
+	state = "STRIKE"
+	_hide_telegraphs()
+	if body_visual is Sprite2D:
+		(body_visual as Sprite2D).texture = KNIFE_HIT_BOD_TEX
+		body_visual.scale = _body_base_scale
+		body_visual.modulate = Color.WHITE
+	_launch_punch_fist(side)
+	attack_landed.emit(side)
 	
+
 		
 	
 	

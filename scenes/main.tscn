@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://efdfj0rqaeg4" path="res://art/other/main.bg.png" id="2_1bvp3"]
 [ext_resource type="Texture2D" uid="uid://bv5coaon0aaax" path="res://art/other/K.O.-Photoroom.png" id="5_lquwl"]
 [ext_resource type="Script" uid="uid://clly7ftvoeuri" path="res://scripts/pause_menu.gd" id="6_272bh"]
-[ext_resource type="AudioStream" uid="uid://dnchriyhdkjmr" path="res://audio/BG/MainBGM.mp3" id="7_tipki"]
+[ext_resource type="AudioStream" uid="uid://y1ttjwg5hiwg" path="res://audio/BG/BGM_2.mp3" id="7_tipki"]
 [ext_resource type="AudioStream" uid="uid://cneacwm46t8xv" path="res://audio/SFX/KOBells.mp3" id="8_85g3d"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1bvp3"]
@@ -118,28 +118,7 @@ corner_radius_bottom_left = 4
 
 [node name="Node2D" type="Node2D" unique_id=1546564847]
 script = ExtResource("1_h2yge")
-ko_pop_scale = null
-ko_pop_frames = null
-punch_shake_amount = null
-shake_multiplier = null
-rain_shake_amount = null
-punch_shake_decay = null
 perfect_window_ms = 80
-perfect_slowmo_scale = null
-perfect_slowmo_duration = null
-_dodges_landed = null
-main_menu_scene = null
-game_over_delay = null
-near_miss_zoom = null
-zoom_in_time = null
-zoom_out_time = null
-charge_max_zoom = null
-punch_zoom_out = null
-punch_zoom_out_time = null
-zoom_return_time = null
-snap_to_base_time = null
-zoom_out_slow_power = null
-recorded_rain_chart = null
 
 [node name="Background" type="Sprite2D" parent="." unique_id=839280885]
 modulate = Color(0.4476051, 0.4476051, 0.4476051, 1)

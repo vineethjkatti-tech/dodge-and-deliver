@@ -4,25 +4,114 @@ const WOBBLE_SHADER: Shader = preload("res://scripts/wobble_button.gdshader")
 const IMPACT_BURST_SCRIPT := preload("res://scripts/impact_burst.gd")
 const FLOATING_TEXT_SCRIPT := preload("res://scripts/floating_text.gd")
 const RAIN_CHARTS: Array = [
-	# Rain #1 (replace with your recorded array)
-	[
-		{"t": 0.30, "side": "LEFT"},
-		{"t": 0.65, "side": "RIGHT"},
-		{"t": 1.00, "side": "LEFT"},
-	],
-	# Rain #2 (replace with your recorded array)
-	[
-		{"t": 0.25, "side": "RIGHT"},
-		{"t": 0.50, "side": "RIGHT"},
-		{"t": 0.85, "side": "LEFT"},
-	],
-	# Rain #3 (replace with your recorded array)
-	[
-		{"t": 0.20, "side": "LEFT"},
-		{"t": 0.40, "side": "RIGHT"},
-		{"t": 0.60, "side": "LEFT"},
-		{"t": 0.80, "side": "RIGHT"},
-	],
+	# Rain #1 (36 taps — alternating left/right stream)
+	[{"side":"LEFT","t":0.217},{"side":"RIGHT","t":0.4},{"side":"LEFT","t":0.533},{"side":"RIGHT","t":0.633},{"side":"LEFT","t":0.733},{"side":"RIGHT","t":0.817},{"side":"LEFT","t":0.9},{"side":"RIGHT","t":0.983},{"side":"LEFT","t":1.067},{"side":"RIGHT","t":1.167},{"side":"LEFT","t":1.233},{"side":"RIGHT","t":1.333},{"side":"LEFT","t":1.4},{"side":"RIGHT","t":1.5},{"side":"LEFT","t":1.783},{"side":"RIGHT","t":1.917},{"side":"LEFT","t":2.1},{"side":"RIGHT","t":2.25},{"side":"LEFT","t":2.4},{"side":"RIGHT","t":2.617},{"side":"LEFT","t":2.767},{"side":"RIGHT","t":2.983},{"side":"LEFT","t":3.117},{"side":"RIGHT","t":3.317},{"side":"LEFT","t":3.5},{"side":"RIGHT","t":3.683},{"side":"LEFT","t":3.833},{"side":"RIGHT","t":4.05},{"side":"LEFT","t":4.183},{"side":"RIGHT","t":4.333},{"side":"LEFT","t":4.516},{"side":"RIGHT","t":4.683},{"side":"LEFT","t":4.866},{"side":"RIGHT","t":5.033},{"side":"LEFT","t":5.233},{"side":"RIGHT","t":5.4}],
+	# Rain #2 (47 taps — fast alternating opener into RIGHT/LEFT streaks)
+	[{"side":"RIGHT","t":0.017},{"side":"LEFT","t":0.15},{"side":"RIGHT","t":0.2},{"side":"LEFT","t":0.317},{"side":"RIGHT","t":0.4},{"side":"LEFT","t":0.517},{"side":"RIGHT","t":0.6},{"side":"LEFT","t":0.7},{"side":"RIGHT","t":0.783},{"side":"LEFT","t":0.883},{"side":"RIGHT","t":0.967},{"side":"LEFT","t":1.067},{"side":"RIGHT","t":1.167},{"side":"LEFT","t":1.25},{"side":"RIGHT","t":1.35},{"side":"LEFT","t":1.433},{"side":"RIGHT","t":1.517},{"side":"LEFT","t":1.617},{"side":"RIGHT","t":1.733},{"side":"LEFT","t":1.8},{"side":"RIGHT","t":1.883},{"side":"LEFT","t":1.983},{"side":"RIGHT","t":2.05},{"side":"LEFT","t":2.183},{"side":"RIGHT","t":2.233},{"side":"LEFT","t":2.35},{"side":"RIGHT","t":2.4},{"side":"RIGHT","t":2.567},{"side":"RIGHT","t":2.717},{"side":"RIGHT","t":2.817},{"side":"RIGHT","t":2.967},{"side":"RIGHT","t":3.117},{"side":"RIGHT","t":3.25},{"side":"RIGHT","t":3.383},{"side":"RIGHT","t":3.533},{"side":"RIGHT","t":3.683},{"side":"RIGHT","t":3.817},{"side":"LEFT","t":3.95},{"side":"LEFT","t":4.133},{"side":"LEFT","t":4.416},{"side":"LEFT","t":4.583},{"side":"LEFT","t":4.716},{"side":"LEFT","t":4.883},{"side":"LEFT","t":5.033},{"side":"LEFT","t":5.216},{"side":"LEFT","t":5.366},{"side":"RIGHT","t":5.483}],
+	# Rain #3 (30 taps — RIGHT block, LEFT block, then alternating finish)
+	[{"side":"RIGHT","t":0.083},{"side":"RIGHT","t":0.283},{"side":"RIGHT","t":0.467},{"side":"RIGHT","t":0.65},{"side":"RIGHT","t":0.85},{"side":"RIGHT","t":1.017},{"side":"RIGHT","t":1.217},{"side":"RIGHT","t":1.417},{"side":"LEFT","t":1.617},{"side":"LEFT","t":1.783},{"side":"LEFT","t":1.95},{"side":"LEFT","t":2.133},{"side":"LEFT","t":2.3},{"side":"LEFT","t":2.483},{"side":"LEFT","t":2.683},{"side":"LEFT","t":2.867},{"side":"LEFT","t":3.05},{"side":"RIGHT","t":3.183},{"side":"LEFT","t":3.367},{"side":"RIGHT","t":3.533},{"side":"LEFT","t":3.7},{"side":"RIGHT","t":3.9},{"side":"LEFT","t":4.083},{"side":"RIGHT","t":4.283},{"side":"LEFT","t":4.433},{"side":"RIGHT","t":4.633},{"side":"LEFT","t":4.8},{"side":"RIGHT","t":5.016},{"side":"LEFT","t":5.233},{"side":"RIGHT","t":5.416}],
+]
+const SONG_CHART: Array = [
+	{"t": 2.484, "side": "RIGHT"}, {"t": 3.781, "side": "LEFT"}, {"t": 5.311, "side": "RIGHT"}, {"t": 6.893, "side": "LEFT"},
+	{"t": 8.23, "side": "RIGHT"}, {"t": 9.757, "side": "LEFT"}, {"t": 11.208, "side": "RIGHT"}, {"t": 12.828, "side": "LEFT"},
+	{"t": 13.158, "side": "RIGHT"}, {"t": 13.549, "side": "LEFT"}, {"t": 13.908, "side": "RIGHT"}, {"t": 14.294, "side": "LEFT"},
+	{"t": 14.666, "side": "RIGHT"}, {"t": 15.041, "side": "LEFT"}, {"t": 15.376, "side": "RIGHT"}, {"t": 15.746, "side": "LEFT"},
+	{"t": 16.114, "side": "LEFT"}, {"t": 16.448, "side": "RIGHT"}, {"t": 16.807, "side": "RIGHT"}, {"t": 17.197, "side": "LEFT"},
+	{"t": 17.548, "side": "LEFT"}, {"t": 17.907, "side": "RIGHT"}, {"t": 18.223, "side": "RIGHT"}, {"t": 18.297, "side": "RIGHT"},
+	{"t": 18.705, "side": "LEFT"}, {"t": 19.06, "side": "RIGHT"}, {"t": 19.463, "side": "LEFT"}, {"t": 19.822, "side": "LEFT"},
+	{"t": 20.195, "side": "RIGHT"}, {"t": 20.58, "side": "LEFT"}, {"t": 20.958, "side": "RIGHT"}, {"t": 21.347, "side": "RIGHT"},
+	{"t": 21.751, "side": "LEFT"}, {"t": 22.091, "side": "RIGHT"}, {"t": 22.514, "side": "LEFT"}, {"t": 22.868, "side": "RIGHT"},
+	{"t": 23.243, "side": "LEFT"}, {"t": 23.298, "side": "RIGHT"}, {"t": 23.411, "side": "LEFT"}, {"t": 23.483, "side": "RIGHT"},
+	{"t": 23.542, "side": "LEFT"}, {"t": 23.561, "side": "RIGHT"}, {"t": 23.666, "side": "LEFT"}, {"t": 23.709, "side": "RIGHT"},
+	{"t": 23.762, "side": "LEFT"}, {"t": 23.8, "side": "RIGHT"}, {"t": 23.913, "side": "LEFT"}, {"t": 23.944, "side": "RIGHT"},
+	{"t": 24.009, "side": "LEFT"}, {"t": 24.044, "side": "RIGHT"}, {"t": 24.133, "side": "LEFT"}, {"t": 24.264, "side": "LEFT"},
+	{"t": 24.38, "side": "LEFT"}, {"t": 24.511, "side": "LEFT"}, {"t": 24.711, "side": "LEFT"}, {"t": 25.082, "side": "RIGHT"},
+	{"t": 25.529, "side": "LEFT"}, {"t": 25.907, "side": "RIGHT"}, {"t": 26.258, "side": "LEFT"}, {"t": 26.629, "side": "RIGHT"},
+	{"t": 27.001, "side": "LEFT"}, {"t": 27.358, "side": "RIGHT"}, {"t": 27.726, "side": "LEFT"}, {"t": 28.08, "side": "LEFT"},
+	{"t": 28.431, "side": "RIGHT"}, {"t": 28.783, "side": "RIGHT"}, {"t": 29.161, "side": "LEFT"}, {"t": 29.548, "side": "LEFT"},
+	{"t": 29.927, "side": "RIGHT"}, {"t": 30.35, "side": "RIGHT"}, {"t": 30.725, "side": "LEFT"}, {"t": 31.147, "side": "RIGHT"},
+	{"t": 31.54, "side": "LEFT"}, {"t": 31.895, "side": "RIGHT"}, {"t": 32.247, "side": "RIGHT"}, {"t": 32.582, "side": "RIGHT"},
+	{"t": 32.952, "side": "LEFT"}, {"t": 33.291, "side": "LEFT"}, {"t": 33.698, "side": "RIGHT"}, {"t": 34.093, "side": "LEFT"},
+	{"t": 34.498, "side": "RIGHT"}, {"t": 34.867, "side": "LEFT"}, {"t": 35.244, "side": "RIGHT"}, {"t": 35.429, "side": "LEFT"},
+	{"t": 35.578, "side": "RIGHT"}, {"t": 35.765, "side": "LEFT"}, {"t": 35.912, "side": "RIGHT"}, {"t": 36.115, "side": "LEFT"},
+	{"t": 36.263, "side": "RIGHT"}, {"t": 36.466, "side": "LEFT"}, {"t": 36.6, "side": "RIGHT"}, {"t": 36.809, "side": "LEFT"},
+	{"t": 37.108, "side": "LEFT"}, {"t": 37.31, "side": "LEFT"}, {"t": 37.476, "side": "LEFT"}, {"t": 37.715, "side": "RIGHT"},
+	{"t": 37.775, "side": "LEFT"}, {"t": 37.926, "side": "LEFT"}, {"t": 38.181, "side": "LEFT"}, {"t": 38.364, "side": "RIGHT"},
+	{"t": 38.551, "side": "LEFT"}, {"t": 38.701, "side": "RIGHT"}, {"t": 38.875, "side": "LEFT"}, {"t": 39.041, "side": "RIGHT"},
+	{"t": 39.278, "side": "LEFT"}, {"t": 39.412, "side": "RIGHT"}, {"t": 39.598, "side": "LEFT"}, {"t": 39.762, "side": "RIGHT"},
+	{"t": 39.947, "side": "RIGHT"}, {"t": 40.036, "side": "RIGHT"}, {"t": 40.451, "side": "RIGHT"}, {"t": 40.808, "side": "RIGHT"},
+	{"t": 41.232, "side": "RIGHT"}, {"t": 41.61, "side": "RIGHT"}, {"t": 42.013, "side": "RIGHT"}, {"t": 42.367, "side": "RIGHT"},
+	{"t": 42.664, "side": "LEFT"}, {"t": 43.078, "side": "LEFT"}, {"t": 43.501, "side": "LEFT"}, {"t": 43.91, "side": "LEFT"},
+	{"t": 44.264, "side": "RIGHT"}, {"t": 44.625, "side": "RIGHT"}, {"t": 45.029, "side": "RIGHT"}, {"t": 45.363, "side": "RIGHT"},
+	{"t": 45.713, "side": "LEFT"}, {"t": 45.959, "side": "LEFT"}, {"t": 46.109, "side": "LEFT"}, {"t": 46.532, "side": "LEFT"},
+	{"t": 46.744, "side": "LEFT"}, {"t": 46.91, "side": "LEFT"}, {"t": 47.095, "side": "LEFT"}, {"t": 47.332, "side": "LEFT"},
+	{"t": 47.394, "side": "RIGHT"}, {"t": 47.579, "side": "RIGHT"}, {"t": 47.763, "side": "RIGHT"}, {"t": 47.931, "side": "RIGHT"},
+	{"t": 48.099, "side": "RIGHT"}, {"t": 48.265, "side": "RIGHT"}, {"t": 48.433, "side": "RIGHT"}, {"t": 48.564, "side": "RIGHT"},
+	{"t": 48.732, "side": "LEFT"}, {"t": 49.083, "side": "RIGHT"}, {"t": 49.547, "side": "LEFT"}, {"t": 49.626, "side": "RIGHT"},
+	{"t": 49.812, "side": "LEFT"}, {"t": 49.881, "side": "RIGHT"}, {"t": 50.05, "side": "LEFT"}, {"t": 50.18, "side": "RIGHT"},
+	{"t": 50.367, "side": "LEFT"}, {"t": 50.5, "side": "RIGHT"}, {"t": 50.682, "side": "LEFT"}, {"t": 50.831, "side": "RIGHT"},
+	{"t": 51.043, "side": "LEFT"}, {"t": 51.184, "side": "RIGHT"}, {"t": 51.377, "side": "LEFT"}, {"t": 51.523, "side": "RIGHT"},
+	{"t": 51.822, "side": "LEFT"}, {"t": 51.983, "side": "RIGHT"}, {"t": 52.183, "side": "RIGHT"}, {"t": 52.377, "side": "RIGHT"},
+	{"t": 52.564, "side": "RIGHT"}, {"t": 52.749, "side": "RIGHT"}, {"t": 52.915, "side": "RIGHT"}, {"t": 53.083, "side": "RIGHT"},
+	{"t": 53.416, "side": "LEFT"}, {"t": 53.586, "side": "RIGHT"}, {"t": 53.777, "side": "LEFT"}, {"t": 53.901, "side": "RIGHT"},
+	{"t": 54.111, "side": "LEFT"}, {"t": 54.241, "side": "RIGHT"}, {"t": 54.462, "side": "LEFT"}, {"t": 54.575, "side": "RIGHT"},
+	{"t": 54.778, "side": "LEFT"}, {"t": 54.982, "side": "LEFT"}, {"t": 55.167, "side": "LEFT"}, {"t": 55.359, "side": "LEFT"},
+	{"t": 55.563, "side": "LEFT"}, {"t": 55.745, "side": "LEFT"}, {"t": 55.931, "side": "LEFT"}, {"t": 56.134, "side": "LEFT"},
+	{"t": 56.264, "side": "LEFT"}, {"t": 56.433, "side": "RIGHT"}, {"t": 56.642, "side": "RIGHT"}, {"t": 56.827, "side": "RIGHT"},
+	{"t": 57.01, "side": "RIGHT"}, {"t": 57.178, "side": "RIGHT"}, {"t": 57.364, "side": "RIGHT"}, {"t": 57.512, "side": "RIGHT"},
+	{"t": 57.681, "side": "RIGHT"}, {"t": 57.864, "side": "LEFT"}, {"t": 58.032, "side": "LEFT"}, {"t": 58.218, "side": "LEFT"},
+	{"t": 58.409, "side": "LEFT"}, {"t": 58.595, "side": "LEFT"}, {"t": 58.778, "side": "LEFT"}, {"t": 58.964, "side": "LEFT"},
+	{"t": 59.149, "side": "LEFT"}, {"t": 59.341, "side": "RIGHT"}, {"t": 59.409, "side": "LEFT"}, {"t": 59.526, "side": "RIGHT"},
+	{"t": 59.597, "side": "LEFT"}, {"t": 59.71, "side": "RIGHT"}, {"t": 59.782, "side": "LEFT"}, {"t": 59.878, "side": "RIGHT"},
+	{"t": 59.966, "side": "LEFT"}, {"t": 60.061, "side": "RIGHT"}, {"t": 60.141, "side": "LEFT"}, {"t": 60.249, "side": "RIGHT"},
+	{"t": 60.324, "side": "LEFT"}, {"t": 60.415, "side": "RIGHT"}, {"t": 60.528, "side": "LEFT"}, {"t": 60.579, "side": "RIGHT"},
+	{"t": 60.696, "side": "LEFT"}, {"t": 60.766, "side": "RIGHT"}, {"t": 60.81, "side": "LEFT"}, {"t": 61.126, "side": "RIGHT"},
+	{"t": 61.513, "side": "LEFT"}, {"t": 61.884, "side": "RIGHT"}, {"t": 62.278, "side": "LEFT"}, {"t": 62.461, "side": "LEFT"},
+	{"t": 62.646, "side": "LEFT"}, {"t": 62.815, "side": "LEFT"}, {"t": 62.981, "side": "LEFT"}, {"t": 63.132, "side": "LEFT"},
+	{"t": 63.315, "side": "LEFT"}, {"t": 63.482, "side": "LEFT"}, {"t": 63.63, "side": "LEFT"}, {"t": 63.817, "side": "RIGHT"},
+	{"t": 63.991, "side": "RIGHT"}, {"t": 64.159, "side": "RIGHT"}, {"t": 64.308, "side": "RIGHT"}, {"t": 64.49, "side": "RIGHT"},
+	{"t": 64.659, "side": "RIGHT"}, {"t": 64.81, "side": "RIGHT"}, {"t": 64.977, "side": "RIGHT"}, {"t": 65.126, "side": "RIGHT"},
+	{"t": 65.268, "side": "LEFT"}, {"t": 65.443, "side": "LEFT"}, {"t": 65.628, "side": "LEFT"}, {"t": 65.793, "side": "LEFT"},
+	{"t": 65.942, "side": "LEFT"}, {"t": 66.127, "side": "LEFT"}, {"t": 66.296, "side": "LEFT"}, {"t": 66.446, "side": "LEFT"},
+	{"t": 66.612, "side": "LEFT"}, {"t": 66.815, "side": "RIGHT"}, {"t": 67.149, "side": "LEFT"}, {"t": 67.506, "side": "RIGHT"},
+	{"t": 67.895, "side": "LEFT"}, {"t": 68.283, "side": "RIGHT"}, {"t": 68.658, "side": "LEFT"}, {"t": 69.029, "side": "RIGHT"},
+	{"t": 69.416, "side": "LEFT"}, {"t": 69.775, "side": "RIGHT"}, {"t": 70.165, "side": "LEFT"}, {"t": 70.533, "side": "RIGHT"},
+	{"t": 70.891, "side": "LEFT"}, {"t": 71.262, "side": "RIGHT"}, {"t": 71.669, "side": "LEFT"}, {"t": 72.008, "side": "RIGHT"},
+	{"t": 72.379, "side": "LEFT"}, {"t": 72.765, "side": "RIGHT"}, {"t": 73.179, "side": "RIGHT"}, {"t": 73.532, "side": "LEFT"},
+	{"t": 73.882, "side": "LEFT"}, {"t": 74.217, "side": "RIGHT"}, {"t": 74.594, "side": "LEFT"}, {"t": 74.926, "side": "RIGHT"},
+	{"t": 75.317, "side": "LEFT"}, {"t": 75.729, "side": "RIGHT"}, {"t": 75.897, "side": "LEFT"}, {"t": 76.027, "side": "RIGHT"},
+	{"t": 76.231, "side": "LEFT"}, {"t": 76.342, "side": "RIGHT"}, {"t": 76.565, "side": "LEFT"}, {"t": 76.694, "side": "RIGHT"},
+	{"t": 76.917, "side": "LEFT"}, {"t": 77.029, "side": "RIGHT"}, {"t": 77.267, "side": "LEFT"}, {"t": 77.4, "side": "RIGHT"},
+	{"t": 77.61, "side": "LEFT"}, {"t": 77.734, "side": "RIGHT"}, {"t": 77.926, "side": "LEFT"}, {"t": 78.074, "side": "RIGHT"},
+	{"t": 78.277, "side": "LEFT"}, {"t": 78.408, "side": "RIGHT"}, {"t": 78.611, "side": "LEFT"}, {"t": 78.763, "side": "RIGHT"},
+	{"t": 78.981, "side": "LEFT"}, {"t": 79.13, "side": "RIGHT"}, {"t": 79.342, "side": "LEFT"}, {"t": 79.525, "side": "RIGHT"},
+	{"t": 79.728, "side": "LEFT"}, {"t": 79.896, "side": "RIGHT"}, {"t": 80.099, "side": "LEFT"}, {"t": 80.3, "side": "RIGHT"},
+	{"t": 80.469, "side": "LEFT"}, {"t": 80.642, "side": "RIGHT"}, {"t": 80.863, "side": "LEFT"}, {"t": 81.047, "side": "RIGHT"},
+	{"t": 81.252, "side": "LEFT"}, {"t": 81.443, "side": "RIGHT"}, {"t": 81.61, "side": "LEFT"}, {"t": 81.813, "side": "RIGHT"},
+	{"t": 81.978, "side": "LEFT"}, {"t": 82.164, "side": "RIGHT"}, {"t": 82.384, "side": "LEFT"}, {"t": 82.541, "side": "RIGHT"},
+	{"t": 82.744, "side": "LEFT"}, {"t": 82.929, "side": "RIGHT"}, {"t": 83.131, "side": "LEFT"}, {"t": 83.316, "side": "RIGHT"},
+	{"t": 83.502, "side": "LEFT"}, {"t": 83.676, "side": "RIGHT"}, {"t": 83.914, "side": "LEFT"}, {"t": 84.026, "side": "RIGHT"},
+	{"t": 84.361, "side": "LEFT"}, {"t": 84.732, "side": "RIGHT"}, {"t": 85.144, "side": "LEFT"}, {"t": 85.495, "side": "RIGHT"},
+	{"t": 85.909, "side": "LEFT"}, {"t": 86.241, "side": "RIGHT"}, {"t": 86.666, "side": "LEFT"}, {"t": 87.017, "side": "RIGHT"},
+	{"t": 87.393, "side": "LEFT"}, {"t": 87.711, "side": "RIGHT"}, {"t": 88.134, "side": "RIGHT"}, {"t": 88.477, "side": "LEFT"},
+	{"t": 88.845, "side": "LEFT"}, {"t": 89.231, "side": "RIGHT"}, {"t": 89.591, "side": "RIGHT"}, {"t": 89.997, "side": "LEFT"},
+	{"t": 90.366, "side": "LEFT"}, {"t": 90.761, "side": "RIGHT"}, {"t": 91.185, "side": "LEFT"}, {"t": 91.563, "side": "RIGHT"},
+	{"t": 91.929, "side": "LEFT"}, {"t": 92.281, "side": "RIGHT"}, {"t": 92.642, "side": "LEFT"}, {"t": 93.066, "side": "RIGHT"},
+	{"t": 93.417, "side": "RIGHT"}, {"t": 93.777, "side": "LEFT"}, {"t": 94.183, "side": "LEFT"}, {"t": 94.542, "side": "RIGHT"},
+	{"t": 94.912, "side": "LEFT"}, {"t": 95.262, "side": "RIGHT"}, {"t": 95.466, "side": "RIGHT"}, {"t": 95.65, "side": "LEFT"},
+	{"t": 95.826, "side": "LEFT"}, {"t": 96.025, "side": "LEFT"}, {"t": 96.133, "side": "RIGHT"}, {"t": 96.308, "side": "RIGHT"},
+	{"t": 96.476, "side": "LEFT"}, {"t": 96.623, "side": "LEFT"}, {"t": 96.767, "side": "RIGHT"}, {"t": 96.915, "side": "LEFT"},
+	{"t": 97.197, "side": "LEFT"}, {"t": 97.214, "side": "RIGHT"}, {"t": 97.477, "side": "LEFT"}, {"t": 97.593, "side": "RIGHT"},
+	{"t": 97.811, "side": "LEFT"}, {"t": 97.997, "side": "RIGHT"}, {"t": 98.198, "side": "LEFT"}, {"t": 98.351, "side": "RIGHT"},
+	{"t": 98.557, "side": "LEFT"}, {"t": 98.709, "side": "RIGHT"}, {"t": 98.912, "side": "LEFT"}, {"t": 99.076, "side": "RIGHT"},
+	{"t": 99.299, "side": "LEFT"}, {"t": 99.431, "side": "RIGHT"}, {"t": 99.651, "side": "LEFT"}, {"t": 99.817, "side": "RIGHT"},
+	{"t": 100.159, "side": "RIGHT"}, {"t": 100.492, "side": "LEFT"}, {"t": 100.81, "side": "RIGHT"}, {"t": 101.25, "side": "LEFT"},
+	{"t": 101.608, "side": "RIGHT"}, {"t": 102.031, "side": "LEFT"}, {"t": 102.391, "side": "RIGHT"}, {"t": 102.76, "side": "LEFT"},
+	{"t": 103.148, "side": "RIGHT"}, {"t": 103.509, "side": "RIGHT"}, {"t": 103.897, "side": "LEFT"}, {"t": 104.284, "side": "RIGHT"},
+	{"t": 104.643, "side": "RIGHT"}, {"t": 105.013, "side": "LEFT"}, {"t": 105.416, "side": "LEFT"}, {"t": 105.776, "side": "RIGHT"},
+	{"t": 106.182, "side": "LEFT"}, {"t": 106.541, "side": "RIGHT"}, {"t": 106.876, "side": "LEFT"}, {"t": 107.227, "side": "RIGHT"},
+	{"t": 107.598, "side": "RIGHT"}, {"t": 108.028, "side": "LEFT"}, {"t": 108.396, "side": "LEFT"}, {"t": 108.785, "side": "RIGHT"},
+	{"t": 109.216, "side": "LEFT"},
 ]
 
 @onready var boss: Node2D = $Boss
@@ -72,6 +161,7 @@ const RAIN_CHARTS: Array = [
 @export var zoom_out_slow_power: float = 2.0
 
 @export var recorded_rain_chart: bool = false
+@export var _telegraph_lead_time: float = 0.35 
 
 var _run_start_msec: int = 0
 var _ko_active: bool = false
@@ -88,6 +178,9 @@ var _charge_tween: Tween
 var _last_boss_hp: int = 0
 var _recorded_chart: Array[Dictionary] = []
 var _chart_idx: int = 0
+var _telegraph_idx: int = 0
+var _chart_finished: bool = false
+var _strike_idx: int = 0
 var _rain_elapsed: float = 0.0
 var _active_rain_chart: Array = []
 
@@ -159,6 +252,7 @@ func _ready() -> void:
 		player_hp_bar.value = player.hp
 		
 func _process(delta: float) -> void:
+	_update_song_chart()
 	_update_rain_chart(delta)
 	if load_charge_bar and boss and not bool(boss.get("is_multi_punch_loading")):
 		load_charge_bar.visible = false
@@ -196,6 +290,43 @@ func _process(delta: float) -> void:
 			ko_art.position = _ko_base_pos
 			_ko_active = false
 			
+func _get_song_time() -> float:
+	if fight_bgm == null or not fight_bgm.playing:
+		return 0.0
+	return maxf(
+		fight_bgm.get_playback_position()
+		+ AudioServer.get_time_since_last_mix()
+		- AudioServer.get_output_latency(),
+		0.0
+	)
+
+func _update_song_chart() -> void:
+	if recorded_rain_chart or _chart_finished:
+		return
+	if fight_bgm == null or not fight_bgm.playing or SONG_CHART.is_empty():
+		return
+
+	var song_time: float = _get_song_time()
+
+	# show telegraph early
+	while _telegraph_idx < SONG_CHART.size() and song_time >= float(SONG_CHART[_telegraph_idx]["t"]) - _telegraph_lead_time:
+		var t_side: String = str(SONG_CHART[_telegraph_idx]["side"])
+		_telegraph_idx += 1
+		if boss and boss.has_method("show_charted_telegraph"):
+			boss.show_charted_telegraph(t_side)
+
+	# fire punch right on the recorded beat
+	while _strike_idx < SONG_CHART.size() and song_time >= float(SONG_CHART[_strike_idx]["t"]):
+		var s_side: String = str(SONG_CHART[_strike_idx]["side"])
+		_strike_idx += 1
+		if boss and boss.has_method("fire_charted_strike"):
+			boss.fire_charted_strike(s_side)
+
+	# win only when the whole song chart is dodged
+	if _strike_idx >= SONG_CHART.size():
+		_chart_finished = true
+		if boss and boss.has_method("take_damage"):
+			boss.take_damage(boss.max_hp)
 func trigger_ko_art(source: String = "GORU") -> void:
 	if kosfx and kosfx.stream:
 		kosfx.play()
@@ -213,29 +344,24 @@ func trigger_ko_art(source: String = "GORU") -> void:
 func _on_attack_landed(side: String) -> void:
 	if player.is_dead:
 		return
-		
-	# check parry first
+
+	# Check parry first
 	var parried: bool = (not boss.is_raining_punches) and player.has_method("is_parrying") and bool(player.is_parrying())
 	if parried:
 		player.on_parry_succes()
-		if boss.has_method("on_parried"):
-			boss.on_parried
+		if boss.has_method("_on_parried"):
+			boss._on_parried()
 		_trigger_parry_juice()
 		return
-		
-		_dodges_landed += 1
 
-	var larp_dodge := player.has_method("is_dodging_fast") and bool(player.is_dodging_fast())
+	# Strict lane check only
 	var safe_lane := "RIGHT" if side == "LEFT" else "LEFT"
-	var safe_by_lane : bool = (not boss.is_raining_punches) and (player.current_lane == safe_lane)
-	
-	if larp_dodge or safe_by_lane:
+	if player.current_lane == safe_lane:
+		_dodges_landed += 1
 		if boss.has_method("on_player_dodged"):
 			boss.on_player_dodged(side)
 	else:
 		player.take_damage(1)
-		
-		# spawn starburst at contact point (nudged slightly toward the punch side)
 		var side_offset := Vector2(-35.0, -40.0) if side == "LEFT" else Vector2(35.0, -40.0)
 		_spawn_impact_burst(player.global_position + side_offset, Color(1.0, 0.35, 0.2))
 		_spawn_floating_text(player.global_position + Vector2(0.0, -90.0), "-1 HP", Color(1.0, 0.28, 0.28), 42)
@@ -518,17 +644,18 @@ func _update_rain_chart(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not recorded_rain_chart:
 		return
-	if boss == null or not bool(boss.get("is_raining_punches")):
-		return
-
 	if event is InputEventKey and event.pressed and not event.echo:
-		var t := snappedf(_rain_elapsed, 0.001)
+		var t := snappedf(_get_song_time(), 0.001)
 		if event.keycode == KEY_LEFT or event.keycode == KEY_A:
 			_recorded_chart.append({"t": t, "side": "LEFT"})
 			print("LEFT @ ", t)
 		elif event.keycode == KEY_RIGHT or event.keycode == KEY_D:
 			_recorded_chart.append({"t": t, "side": "RIGHT"})
 			print("RIGHT @ ", t)
+		elif event.keycode == KEY_P:
+			print("\n=== COPY THIS INTO SONG_CHART ===")
+			print("const SONG_CHART: Array = ", JSON.stringify(_recorded_chart))
+			print("=================================\n")
 
 	
 	
