@@ -1,0 +1,49 @@
+name: Push to itch.io (HTML5)
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+      PROJECT: vivacious-eye/dodge-deliver
+      CHANNEL: html5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot 4.8 Linux editor
+        run: |
+          mkdir -p build
+          curl -L -o build/godot-linux.zip \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q build/godot-linux.zip -d build/
+          GODOT_BIN=$(find build -type f -name "Godot*" -perm -u+x | head -n1)
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+
+      - name: Install export templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          curl -L -o build/templates.tpz \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+          unzip -q -o build/templates.tpz -d build/templates-tpz
+          cp -r build/templates-tpz/templates/* ~/.local/share/godot/export_templates/4.8.stable/
+
+      - name: Import and export web build
+        run: |
+          mkdir -p build/web
+          $GODOT_BIN --headless --path . --import
+          $GODOT_BIN --headless --path . --export-release "Web" build/web/index.html
+
+      - name: Install butler
+        run: |
+          curl -L -o build/butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q build/butler.zip -d build/butler-dir
+          BUTLER_BIN=$(find build/butler-dir -type f -name "butler" | head -n1)
+          echo "BUTLER_BIN=$BUTLER_BIN" >> "$GITHUB_ENV"
+
+      - name: Upload via butler
+        run: |
+          $BUTLER_BIN push build/web ${{ env.PROJECT }}:${{ env.CHANNEL }}
